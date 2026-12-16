@@ -1214,8 +1214,8 @@ table.fin.meth td{padding:8px}
     o = o || {};
     var scale = o.scale || 1;
     var shown = scale === 100 ? (Number(val) * 100).toFixed(2) : (o.dec !== undefined ? Number(val).toFixed(o.dec) : val);
-    return '<label class="fld"><span>' + o.label + '</span><input type="number" inputmode="decimal" data-path="' + path + '" data-scale="' + scale +
-      '" value="' + shown + '" step="' + (o.step || 'any') + '"' + (editable() ? '' : ' disabled') + '></label>';
+    return '<label class="fld"><span>' + o.label + '</span><input type="text" inputmode="decimal" autocomplete="off" data-path="' + path + '" data-scale="' + scale +
+      '" value="' + shown + '"' + (editable() ? '' : ' disabled') + '></label>';
   }
   function txt(path, val, o) {
     o = o || {};
@@ -1238,6 +1238,7 @@ table.fin.meth td{padding:8px}
           : F.canPropose()
             ? 'عندك صلاحية إعداد فقط: أي تعديل بيتحول لطلب تغيير ومش بيتطبق غير لما المدير المالي يعتمده.'
             : 'دورك للقراءة فقط: الخانات مقفولة. غيّر الدور فوق لو عايز تجرب مسار الإعداد أو الاعتماد.') + '</p>' +
+        '<p class="note hint">التعديل بيحسب فورًا وإنت بتكتب — كل جدول وقائمة بيتحدّثوا في نفس اللحظة.</p>' +
         (F.canPropose() ? '<label class="fld wide"><span>سبب التغيير (بيتسجل مع الطلب)</span><input type="text" id="reasonBox" value="' + (state.reason || '') + '" placeholder="مثال: تحديث تقديرات المبيعات بعد اجتماع المبيعات"></label>' : '') +
         '</div>';
     }
@@ -1434,7 +1435,7 @@ table.fin.meth td{padding:8px}
     about: function () { return F.renderAbout(); }
   };
 
-  var focusPath = null;
+  var focusPath = null, rawText = null, liveTimer = null;
 
   function render() {
     F.recompute();
@@ -1446,8 +1447,17 @@ table.fin.meth td{padding:8px}
     app.innerHTML = html;
     if (focusPath) {
       var el = app.querySelector('[data-path="' + focusPath + '"]');
-      if (el) { el.focus(); if (el.select) try { el.select(); } catch (e) {} }
+      if (el) {
+        el.focus();
+        if (rawText !== null && el.value !== rawText) {
+          var before = el.value;
+          el.value = rawText;
+          if (el.value !== rawText) el.value = before;
+        }
+        try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+      }
       focusPath = null;
+      rawText = null;
     }
   }
 
@@ -1596,7 +1606,14 @@ table.fin.meth td{padding:8px}
 
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (t && t.id === 'reasonBox') { state.reason = t.value; }
+    if (!t || !t.getAttribute) return;
+    if (t.id === 'reasonBox') { state.reason = t.value; return; }
+    var path = t.getAttribute('data-path');
+    if (!path || t.type === 'checkbox' || !F.canEdit()) return;
+    rawText = t.value;
+    focusPath = path;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () { onEdit(t); }, 550);
   });
 
   window.FPA_render = render;
