@@ -17,7 +17,7 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Dubai",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
-#app{max-width:1400px;margin:0 auto;padding:0 14px 40px}
+#app{max-width:1400px;margin:0 auto;padding:0 14px 40px;overflow-x:clip}
 .demoBar{background:#7b341e;color:#fff;text-align:center;padding:9px 12px;font-weight:700;font-size:13px;border-radius:0 0 8px 8px}
 header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:0 0 12px 12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(22,41,79,.18)}
 .brand{display:flex;gap:12px;align-items:center}
@@ -45,20 +45,20 @@ nav.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy);fo
 .btn.sm{padding:3px 9px;font-size:11.5px}
 .btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
 .btn.bad{background:#fff;color:var(--bad);border-color:#f0b9b9}
-main#view{padding-top:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(31,59,115,.05)}
+main#view{padding-top:14px;min-width:0}
+.panel{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(31,59,115,.05)}
 .panel h3{margin:0 0 6px;font-size:15px;color:var(--navy);font-weight:800}
 .panel h4{margin:0 0 8px;font-size:13px;color:#31405c}
 .panel .note{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
 .panel.intro h3{font-size:16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px;margin-bottom:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
 .card .ct{font-size:11.5px;color:var(--muted);margin-bottom:4px}
 .card .cv{font-size:19px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
 .card .cs{font-size:11px;color:var(--muted);margin-top:3px}
 .card.pos .cv{color:var(--ok)}
 .card.negc .cv{color:var(--bad)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px;min-width:0}
 .grid2 .panel{margin-bottom:0}
 .chart{width:100%;height:auto;display:block}
 .chart .axis{stroke:#dbe3ee;stroke-width:1}
@@ -66,7 +66,7 @@ main#view{padding-top:14px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.tw{overflow:auto;max-height:74vh;border:1px solid var(--line);border-radius:9px}
+.tw{overflow:auto;max-width:100%;max-height:74vh;border:1px solid var(--line);border-radius:9px}
 table.fin{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
 table.fin th{position:sticky;top:0;background:#eef2f9;color:#31405c;font-weight:700;padding:9px 8px;text-align:left;white-space:nowrap;font-size:11.5px;border-bottom:1px solid var(--line);z-index:2}
 table.fin th.lbl,table.fin td.lbl{position:sticky;right:0;background:#fff;text-align:right;font-weight:600;z-index:1;min-width:190px;max-width:300px}
@@ -103,7 +103,7 @@ table.fin.meth td{padding:8px}
 .fld input[type=number]{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .fld input:disabled,.fld textarea:disabled{background:#f2f5fa;color:#7b8aa3}
 .fld input:focus,.fld textarea:focus{outline:2px solid #b9cdf0;border-color:#8fb0e6}
-.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px}
 .sub-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fbfcfe}
 .sub-card h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{background:#eaf1fd;color:var(--navy);border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:700;white-space:nowrap}
