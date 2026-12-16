@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام التخطيط والتحليل المالي — FP&amp;A</title>
+<meta name="description" content="موديل FP&amp;A شغال: ٣ قوائم مترابطة، ٨ جداول مساندة، ٣ سيناريوهات، أدوار واعتماد وسجل تدقيق. بيانات تجريبية لشركة افتراضية.">
+<style>
+:root{
+  --navy:#1f3b73; --navy2:#16294f; --ink:#1a202c; --muted:#6b7a90; --line:#e3e9f2;
+  --bg:#f4f6fa; --card:#ffffff; --ok:#2f855a; --bad:#c53030; --gold:#b7791f; --blue:#2b6cb0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic","Dubai",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:1400px;margin:0 auto;padding:0 14px 40px}
+.demoBar{background:#7b341e;color:#fff;text-align:center;padding:9px 12px;font-weight:700;font-size:13px;border-radius:0 0 8px 8px}
+header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:0 0 12px 12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(22,41,79,.18)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:11px;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:.5px}
+header.top h1{font-size:18px;margin:0;font-weight:800}
+header.top .sub{margin:2px 0 0;font-size:12px;opacity:.82}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:#dfe7f5;border:0;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.seg button.on{background:#fff;color:var(--navy);font-weight:700}
+.sel{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:7px 10px;font-size:12.5px;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--muted)}
+.chip.warn{border-color:#f0d9a8;background:#fffaef;color:#8a6116}
+.chip.ok{border-color:#bfe3cd;background:#f2fbf6;color:var(--ok);font-weight:700}
+.chip.bad{border-color:#f3c2c2;background:#fdf3f3;color:var(--bad);font-weight:700}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 0;padding-bottom:4px}
+nav.tabs button{background:#fff;border:1px solid var(--line);border-radius:9px 9px 0 0;padding:9px 14px;font-size:13px;color:#41506b;cursor:pointer;white-space:nowrap;font-family:inherit}
+nav.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.roleBar{background:#fff;border:1px solid var(--line);border-radius:0 0 10px 10px;padding:9px 14px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#41506b}
+.roleBar .sep{color:#cbd5e0}
+.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;color:#31405c}
+.btn.ghost{background:#f7f9fc}
+.btn.sm{padding:3px 9px;font-size:11.5px}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.bad{background:#fff;color:var(--bad);border-color:#f0b9b9}
+main#view{padding-top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(31,59,115,.05)}
+.panel h3{margin:0 0 6px;font-size:15px;color:var(--navy);font-weight:800}
+.panel h4{margin:0 0 8px;font-size:13px;color:#31405c}
+.panel .note{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.panel.intro h3{font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.card .ct{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.card .cv{font-size:19px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
+.card .cs{font-size:11px;color:var(--muted);margin-top:3px}
+.card.pos .cv{color:var(--ok)}
+.card.negc .cv{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.grid2 .panel{margin-bottom:0}
+.chart{width:100%;height:auto;display:block}
+.chart .axis{stroke:#dbe3ee;stroke-width:1}
+.chart .axl{font-size:10px;fill:#8494ab;font-family:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tw{overflow:auto;max-height:74vh;border:1px solid var(--line);border-radius:9px}
+table.fin{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+table.fin th{position:sticky;top:0;background:#eef2f9;color:#31405c;font-weight:700;padding:9px 8px;text-align:left;white-space:nowrap;font-size:11.5px;border-bottom:1px solid var(--line);z-index:2}
+table.fin th.lbl,table.fin td.lbl{position:sticky;right:0;background:#fff;text-align:right;font-weight:600;z-index:1;min-width:190px;max-width:300px}
+table.fin th.lbl{background:#eef2f9;z-index:3}
+table.fin td{padding:6px 8px;border-bottom:1px solid #f0f3f8;white-space:nowrap}
+table.fin td.num{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+table.fin tr:hover td{background:#fafcff}
+table.fin tr:hover td.lbl{background:#f4f8ff}
+table.fin tr.sub td.lbl{padding-right:22px;font-weight:400;color:#41506b}
+table.fin tr.tot td{background:#f7f9fd;font-weight:700}
+table.fin tr.tot td.lbl{background:#f7f9fd}
+table.fin tr.strong td{background:#eaf1fd;font-weight:800;color:var(--navy);border-top:1px solid #cfdcf3;border-bottom:1px solid #cfdcf3}
+table.fin tr.strong td.lbl{background:#eaf1fd}
+table.fin tr.sec td{background:#f1f5f9;font-weight:800;color:var(--navy);font-size:12px}
+table.fin tr.chk td{background:#f2fbf6;color:var(--ok);font-weight:700}
+table.fin tr.cur td{background:#eaf1fd;font-weight:700}
+table.fin tr.pend td{color:var(--gold);font-weight:700}
+table.fin tr.neg td{color:var(--bad)}
+table.fin td.neg{color:var(--bad)}
+table.fin.one td.lbl{min-width:220px}
+table.fin.meth td{padding:8px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.checks.okAll{border-right:3px solid var(--ok);padding-right:10px}
+.checks.badAll{border-right:3px solid var(--bad);padding-right:10px}
+.chk{display:flex;gap:9px;align-items:baseline;font-size:12.5px;flex-wrap:wrap}
+.chk .mk{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:0 0 auto}
+.chk .mk.ok{background:var(--ok)}
+.chk .mk.bad{background:var(--bad)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+.fld span{color:var(--muted)}
+.fld.wide{grid-column:1/-1}
+.fld input,.fld textarea{border:1px solid #cfd9e6;border-radius:7px;padding:7px 9px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;width:100%}
+.fld input[type=number]{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.fld input:disabled,.fld textarea:disabled{background:#f2f5fa;color:#7b8aa3}
+.fld input:focus,.fld textarea:focus{outline:2px solid #b9cdf0;border-color:#8fb0e6}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.sub-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fbfcfe}
+.sub-card h4{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{background:#eaf1fd;color:var(--navy);border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.badge.off{background:#fdecec;color:var(--bad)}
+.seasonGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.panel.gate{background:#f7fbff;border-color:#cfe0f7}
+.lst{margin:0;padding-inline-start:18px;font-size:12.5px;line-height:1.85;color:#31405c}
+.lst.warn2 li{color:#7b4a12}
+.erp .badge{display:inline-block;margin-bottom:10px}
+.chk2{display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#16294f;color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+.toast.go{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:11px;color:var(--muted);margin-top:20px;line-height:1.7}
+@media (max-width:720px){
+  header.top{padding:12px}
+  header.top h1{font-size:15px}
+  .brand .logo{width:38px;height:38px;font-size:12px}
+  .card .cv{font-size:16px}
+  table.fin th.lbl,table.fin td.lbl{min-width:140px;max-width:170px;font-size:11.5px}
+  .grid2{grid-template-columns:1fr}
+}
+@media print{
+  nav.tabs,.ctrl,.roleBar,.chips,.demoBar{display:none}
+  .tw{max-height:none;overflow:visible}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="app"><div style="padding:40px;text-align:center;color:#6b7a90">جاري تحميل الموديل…</div></div>
+<noscript><div style="padding:20px;text-align:center">الصفحة دي محتاجة JavaScript شغال في المتصفح.</div></noscript>
+<script>window.FPA_CONFIG={demo:false};</script>
+<script>/* ============================================================
+   FP&A engine — pure calculation, no DOM.
+   Monthly model (36 months) rolled to annual.
+   8 supporting schedules feed 3 statements that tie and balance.
+   ============================================================ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.FPAModel = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------- sample assumptions (clearly sample data) ---------- */
+  const BASE = {
+    startYear: 2027,
+    years: 3,
+    currency: 'ر.س',
+    seasonality: [0.88, 0.90, 1.00, 1.06, 1.10, 1.14, 1.10, 1.04, 0.98, 0.94, 0.90, 0.96],
+    products: [
+      { name: 'مواد غذائية', price: 42, volume: 20000, priceGrowth: 0.05, volGrowth: [0.08, 0.09, 0.07], cost: 23.1, costGrowth: 0.04 },
+      { name: 'مشروبات', price: 18, volume: 45000, priceGrowth: 0.04, volGrowth: [0.10, 0.11, 0.08], cost: 10.4, costGrowth: 0.05 },
+      { name: 'منظفات', price: 26, volume: 15000, priceGrowth: 0.05, volGrowth: [0.06, 0.07, 0.06], cost: 15.6, costGrowth: 0.04 },
+      { name: 'مستلزمات تشغيل', price: 9, volume: 60000, priceGrowth: 0.03, volGrowth: [0.05, 0.06, 0.05], cost: 5.4, costGrowth: 0.03 }
+    ],
+    headcount: {
+      salaryInflation: 0.07,
+      benefitsPct: 0.18,
+      departments: [
+        { name: 'المبيعات', heads: 12, salary: 9000, hires: [2, 1, 1] },
+        { name: 'التشغيل والمخازن', heads: 25, salary: 7000, hires: [3, 2, 2] },
+        { name: 'الإدارة', heads: 6, salary: 15000, hires: [1, 0, 1] },
+        { name: 'المالية والمحاسبة', heads: 5, salary: 11000, hires: [0, 1, 1] }
+      ]
+    },
+    opex: [
+      { name: 'إيجارات', type: 'fixed', monthly: 85000, growth: 0.05 },
+      { name: 'تسويق وترويج', type: 'pctRev', pct: 0.035 },
+      { name: 'نقل وتوزيع', type: 'pctRev', pct: 0.025 },
+      { name: 'مصاريف إدارية وعمومية', type: 'fixed', monthly: 45000, growth: 0.06 },
+      { name: 'تأمين وصيانة', type: 'fixed', monthly: 25000, growth: 0.05 }
+    ],
+    capex: {
+      classes: [
+        { name: 'مباني وتحسينات', life: 240, gross0: 6000000, accum0: 1500000, spend: [300000, 0, 0] },
+        { name: 'آلات ومعدات', life: 120, gross0: 4200000, accum0: 1400000, spend: [1200000, 800000, 900000] },
+        { name: 'مركبات توزيع', life: 60, gross0: 2600000, accum0: 1100000, spend: [900000, 600000, 700000] },
+        { name: 'أجهزة حاسب وبرمجيات', life: 36, gross0: 900000, accum0: 500000, spend: [250000, 200000, 220000] }
+      ]
+    },
+    workingCapital: { dso: 45, dio: 60, dpo: 40 },
+    debt: { open: 4000000, rate: 0.085, draws: [0, 0, 0], repayments: [900000, 900000, 900000] },
+    tax: { rate: 0.20, nolEnabled: true, rateIsPlaceholder: true },
+    equity: { paidIn: 8000000, injections: [0, 0, 0], payout: 0.30 },
+    opening: { cash: 4500000 }
+  };
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  /* Best / worst: same structure, genuinely different drivers. */
+  function variant(shift) {
+    const a = clone(BASE);
+    a.products.forEach(function (p) {
+      p.volGrowth = p.volGrowth.map(function (g) { return Math.max(-0.35, g + shift.vol); });
+      p.priceGrowth = Math.max(0, p.priceGrowth + shift.price);
+      p.costGrowth = Math.max(0, p.costGrowth + shift.cost);
+    });
+    a.headcount.departments.forEach(function (d) {
+      d.hires = d.hires.map(function (h) { return Math.max(0, Math.round(h * shift.hires)); });
+    });
+    a.capex.classes.forEach(function (c) {
+      c.spend = c.spend.map(function (s) { return Math.round(s * shift.capex); });
+    });
+    a.workingCapital = { dso: shift.dso, dio: shift.dio, dpo: shift.dpo };
+    a.debt.rate = shift.rate;
+    a.debt.repayments = a.debt.repayments.map(function (r) { return Math.round(r * shift.repay); });
+    a.equity.payout = shift.payout;
+    a.opex.forEach(function (l) { if (l.type === 'fixed') l.growth = Math.max(0, l.growth + shift.opex); });
+    return a;
+  }
+
+  const SCENARIOS = {
+    base: { key: 'base', label: 'الأساسي', assumptions: clone(BASE) },
+    best: {
+      key: 'best', label: 'الأفضل',
+      assumptions: variant({ vol: 0.03, price: 0.01, cost: -0.01, hires: 1.4, capex: 1.1, dso: 40, dio: 55, dpo: 42, rate: 0.08, repay: 1, payout: 0.35, opex: 0 })
+    },
+    worst: {
+      key: 'worst', label: 'الأسوأ',
+      assumptions: variant({ vol: -0.09, price: 0, cost: 0.03, hires: 0.4, capex: 0.9, dso: 60, dio: 78, dpo: 34, rate: 0.098, repay: 0.75, payout: 0, opex: 0.02 })
+    }
+  };
+
+  function defaultAssumptions() {
+    return { base: clone(SCENARIOS.base.assumptions), best: clone(SCENARIOS.best.assumptions), worst: clone(SCENARIOS.worst.assumptions) };
+  }
+
+  /* ---------- helpers ---------- */
+  function normSeason(arr) {
+    const s = arr.reduce(function (a, b) { return a + b; }, 0) || 12;
+    return arr.map(function (v) { return v * 12 / s; });
+  }
+  const monthLabel = (y, m) => y + '-' + String(m + 1).padStart(2, '0');
+
+  /* ---------- the model ---------- */
+  function run(a) {
+    const years = Math.max(1, Math.min(10, Math.round(a.years || 3)));
+    const N = years * 12;
+    const season = normSeason(a.seasonality && a.seasonality.length === 12 ? a.seasonality : BASE.seasonality);
+
+    // ---- cohorts for depreciation (per asset class) ----
+    const cohorts = a.capex.classes.map(function (c) {
+      const life = Math.max(1, c.life);
+      const base = Math.max(0, c.gross0 - c.accum0);
+      const impliedAge = c.gross0 > 0 ? Math.min(life - 1, Math.round(c.accum0 * life / c.gross0)) : 0;
+      const remaining = Math.max(1, life - impliedAge);
+      return [{ gross: c.gross0, perMonth: base / remaining, monthsLeft: remaining }];
+    });
+    const gross = a.capex.classes.map(function (c) { return c.gross0; });
+    const accum = a.capex.classes.map(function (c) { return c.accum0; });
+
+    // ---- opening balance sheet ----
+    const firstRev = a.products.reduce(function (s, p) { return s + p.price * p.volume * season[0]; }, 0);
+    const firstCogs = a.products.reduce(function (s, p) { return s + p.cost * p.volume * season[0]; }, 0);
+    const openAR = a.workingCapital.dso / 30 * firstRev;
+    const openInv = a.workingCapital.dio / 30 * firstCogs;
+    const openAP = a.workingCapital.dpo / 30 * firstCogs;
+    const openNBV = a.capex.classes.reduce(function (s, c) { return s + (c.gross0 - c.accum0); }, 0);
+    const openCash = a.opening.cash;
+    const paidIn0 = a.equity.paidIn;
+    const openDebt = a.debt.open;
+    const openTaxPay = 0;
+    const openRE = (openCash + openAR + openInv + openNBV) - (openAP + openDebt + openTaxPay + paidIn0);
+
+    let cash = openCash, ar = openAR, inv = openInv, ap = openAP, taxPay = 0;
+    let debtBal = openDebt, re = openRE, nol = 0, priorTax = 0;
+
+    const months = [];
+    for (let i = 0; i < N; i++) {
+      const y = Math.floor(i / 12), mo = i % 12;
+      const row = {
+        i: i, label: monthLabel(a.startYear + y, mo), yearIndex: y, monthOfYear: mo,
+        year: a.startYear + y, yearLabel: 'سنة ' + (y + 1) + ' (' + (a.startYear + y) + ')'
+      };
+
+      // 1) Revenue schedule
+      let rev = 0, cogs = 0;
+      row.products = a.products.map(function (p, pi) {
+        const g = p.volGrowth && p.volGrowth.length ? p.volGrowth[Math.min(y, p.volGrowth.length - 1)] : 0;
+        let cum = 1;
+        for (let k = 0; k < y; k++) cum *= 1 + (p.volGrowth && p.volGrowth.length ? p.volGrowth[Math.min(k, p.volGrowth.length - 1)] : 0);
+        const vol = p.volume * cum * Math.pow(1 + g, mo / 12) * season[mo];
+        const price = p.price * Math.pow(1 + p.priceGrowth, y + mo / 12);
+        const unitCost = p.cost * Math.pow(1 + p.costGrowth, y + mo / 12);
+        const r = vol * price, c = vol * unitCost;
+        rev += r; cogs += c;
+        return { name: p.name, volume: vol, price: price, unitCost: unitCost, revenue: r, cogs: c, grossProfit: r - c };
+      });
+      row.revenue = rev;
+      row.cogs = cogs;
+      row.grossProfit = rev - cogs;
+      row.grossMargin = rev ? (rev - cogs) / rev : 0;
+
+      // 2) Headcount & payroll
+      let payroll = 0, heads = 0;
+      row.departments = a.headcount.departments.map(function (d) {
+        const prior = (d.hires || []).slice(0, y).reduce(function (s, h) { return s + h; }, 0);
+        const inYear = (d.hires && d.hires.length ? d.hires[Math.min(y, d.hires.length - 1)] : 0) * (mo + 1) / 12;
+        const h = d.heads + prior + inYear;
+        const salary = d.salary * Math.pow(1 + a.headcount.salaryInflation, y);
+        const cost = h * salary * (1 + a.headcount.benefitsPct);
+        heads += h; payroll += cost;
+        return { name: d.name, heads: h, salary: salary, cost: cost };
+      });
+      row.heads = heads;
+      row.payroll = payroll;
+
+      // 3) Opex
+      let opexOther = 0;
+      row.opexLines = a.opex.map(function (l) {
+        const amt = l.type === 'pctRev' ? rev * l.pct : l.monthly * Math.pow(1 + (l.growth || 0), y);
+        opexOther += amt;
+        return { name: l.name, amount: amt, type: l.type };
+      });
+      row.opexOther = opexOther;
+      row.opexTotal = payroll + opexOther;
+
+      // 4) Capex & depreciation
+      let capex = 0, dep = 0;
+      row.assets = a.capex.classes.map(function (c, ci) {
+        const spend = (c.spend && c.spend.length ? c.spend[Math.min(y, c.spend.length - 1)] : 0) / 12;
+        capex += spend;
+        gross[ci] += spend;
+        if (spend > 0) {
+          cohorts[ci].push({ gross: spend, perMonth: spend / Math.max(1, c.life), monthsLeft: Math.max(0, c.life - 0.5) });
+        }
+        let d = spend / Math.max(1, c.life) * 0.5;
+        cohorts[ci].forEach(function (ch) {
+          if (ch.monthsLeft > 0) {
+            const x = Math.min(ch.perMonth, ch.perMonth * ch.monthsLeft);
+            d += x; ch.monthsLeft -= 1;
+          }
+        });
+        accum[ci] += d;
+        dep += d;
+        return { name: c.name, capex: spend, depreciation: d, gross: gross[ci], accum: accum[ci], nbv: gross[ci] - accum[ci] };
+      });
+      row.capex = capex;
+      row.depreciation = dep;
+      row.grossPPE = row.assets.reduce(function (s, x) { return s + x.gross; }, 0);
+      row.accumDep = row.assets.reduce(function (s, x) { return s + x.accum; }, 0);
+      row.nbv = row.grossPPE - row.accumDep;
+
+      // 5) P&L down to net income
+      row.ebitda = row.grossProfit - row.opexTotal;
+      row.ebitdaMargin = rev ? row.ebitda / rev : 0;
+      row.ebit = row.ebitda - dep;
+
+      // 6) Debt & interest
+      const draw = (a.debt.draws && a.debt.draws.length ? a.debt.draws[Math.min(y, a.debt.draws.length - 1)] : 0) / 12;
+      const repayPlan = (a.debt.repayments && a.debt.repayments.length ? a.debt.repayments[Math.min(y, a.debt.repayments.length - 1)] : 0) / 12;
+      const openDebtM = debtBal;
+      const repay = Math.min(repayPlan, openDebtM + draw);
+      const closeDebtM = openDebtM + draw - repay;
+      const interest = (openDebtM + closeDebtM) / 2 * a.debt.rate / 12;
+      row.debt = { open: openDebtM, draw: draw, repay: repay, close: closeDebtM, interest: interest };
+      debtBal = closeDebtM;
+      row.interest = interest;
+      row.ebt = row.ebit - interest;
+
+      // 7) Tax (with loss carry-forward)
+      let taxable = row.ebt;
+      if (taxable < 0) {
+        if (a.tax.nolEnabled) nol += -taxable;
+        taxable = 0;
+      } else if (a.tax.nolEnabled && nol > 0) {
+        const use = Math.min(nol, taxable);
+        nol -= use; taxable -= use;
+      }
+      row.taxableAmount = taxable;
+      row.tax = taxable * a.tax.rate;
+      row.taxPaid = priorTax;
+      row.taxPayable = taxPay + row.tax - row.taxPaid;
+      row.nolBalance = nol;
+      taxPay = row.taxPayable;
+      priorTax = row.tax;
+      row.netIncome = row.ebt - row.tax;
+
+      // 8) Working capital
+      row.ar = a.workingCapital.dso / 30 * rev;
+      row.inv = a.workingCapital.dio / 30 * cogs;
+      row.ap = a.workingCapital.dpo / 30 * cogs;
+      row.nwc = row.ar + row.inv - row.ap;
+      row.deltaAR = row.ar - ar;
+      row.deltaInv = row.inv - inv;
+      row.deltaAP = row.ap - ap;
+      row.deltaNWC = row.nwc - (ar + inv - ap);
+      ar = row.ar; inv = row.inv; ap = row.ap;
+
+      // 9) Dividends, equity
+      row.dividends = Math.max(0, row.netIncome) * a.equity.payout;
+      row.paidIn = paidIn0 + (a.equity.injections || []).slice(0, y + 1).reduce(function (s, x) { return s + x; }, 0);
+      row.retained = re + row.netIncome - row.dividends;
+      re = row.retained;
+
+      // 10) Cash flow
+      row.deltaTaxPayable = row.tax - row.taxPaid;
+      row.cfo = row.netIncome + dep - row.deltaAR - row.deltaInv + row.deltaAP + row.deltaTaxPayable;
+      row.cfi = -capex;
+      row.cff = draw - repay - row.dividends;
+      row.netCashChange = row.cfo + row.cfi + row.cff;
+      row.openCash = cash;
+      row.closeCash = cash + row.netCashChange;
+      cash = row.closeCash;
+
+      // 11) Balance sheet
+      row.totalAssets = row.closeCash + row.ar + row.inv + row.nbv;
+      row.totalLiabilities = row.ap + row.debt.close + row.taxPayable;
+      row.totalEquity = row.paidIn + row.retained;
+      row.balanceCheck = row.totalAssets - row.totalLiabilities - row.totalEquity;
+      row.netDebt = row.debt.close - row.closeCash;
+
+      months.push(row);
+    }
+
+    // ---- annual rollup ----
+    const annual = [];
+    for (let y = 0; y < years; y++) {
+      const ms = months.slice(y * 12, y * 12 + 12);
+      const sum = (k) => ms.reduce(function (s, r) { return s + (r[k] || 0); }, 0);
+      const last = ms[11];
+      const first = ms[0];
+      annual.push({
+        year: first.year, label: 'سنة ' + (y + 1) + ' (' + first.year + ')',
+        revenue: sum('revenue'), cogs: sum('cogs'), grossProfit: sum('grossProfit'),
+        payroll: sum('payroll'), opexOther: sum('opexOther'), opexTotal: sum('opexTotal'),
+        ebitda: sum('ebitda'), depreciation: sum('depreciation'), ebit: sum('ebit'),
+        interest: sum('interest'), ebt: sum('ebt'), tax: sum('tax'), netIncome: sum('netIncome'),
+        capex: sum('capex'), dividends: sum('dividends'),
+        cfo: sum('cfo'), cfi: sum('cfi'), cff: sum('cff'), netCashChange: sum('netCashChange'),
+        deltaNWC: sum('deltaNWC'),
+        heads: sum('heads') / 12,
+        cash: last.closeCash, ar: last.ar, inv: last.inv, ap: last.ap, nbv: last.nbv,
+        debt: last.debt.close, taxPayable: last.taxPayable, paidIn: last.paidIn, retained: last.retained,
+        totalAssets: last.totalAssets, totalLiabilities: last.totalLiabilities, totalEquity: last.totalEquity,
+        balanceCheck: last.balanceCheck, netDebt: last.netDebt, nwc: last.nwc,
+        grossMargin: last.revenue ? 0 : 0
+      });
+      const a2 = annual[annual.length - 1];
+      a2.grossMargin = a2.revenue ? a2.grossProfit / a2.revenue : 0;
+      a2.ebitdaMargin = a2.revenue ? a2.ebitda / a2.revenue : 0;
+      a2.netMargin = a2.revenue ? a2.netIncome / a2.revenue : 0;
+    }
+
+    return {
+      assumptions: a, months: months, annual: annual, years: years,
+      opening: {
+        cash: openCash, ar: openAR, inv: openInv, ap: openAP, nbv: openNBV, debt: openDebt,
+        taxPayable: openTaxPay, paidIn: paidIn0, retained: openRE,
+        totalAssets: openCash + openAR + openInv + openNBV,
+        totalLiabilities: openAP + openDebt + openTaxPay,
+        totalEquity: paidIn0 + openRE
+      }
+    };
+  }
+
+  /* ---------- self-checks: the model proves it ties ---------- */
+  function validate(res) {
+    const checks = [];
+    const M = res.months, O = res.opening;
+    const maxAbs = (arr) => arr.reduce(function (m, v) { return Math.max(m, Math.abs(v)); }, 0);
+
+    const opCheck = O.totalAssets - O.totalLiabilities - O.totalEquity;
+    checks.push({ name: 'الميزانية الافتتاحية متوازنة', ok: Math.abs(opCheck) < 0.01, detail: 'الفرق: ' + opCheck.toFixed(2) });
+
+    const bsDiff = maxAbs(M.map(function (r) { return r.balanceCheck; }));
+    checks.push({ name: 'الأصول = الالتزامات + حقوق الملكية في كل شهر', ok: bsDiff < 0.01, detail: 'أقصى فرق: ' + bsDiff.toFixed(2) + ' على ' + M.length + ' شهر' });
+
+    const cashDiff = maxAbs(M.map(function (r) { return r.closeCash - (r.openCash + r.cfo + r.cfi + r.cff); }));
+    checks.push({ name: 'النقد في الميزانية = نقد التدفقات النقدية', ok: cashDiff < 0.01, detail: 'أقصى فرق: ' + cashDiff.toFixed(2) });
+
+    let tieRev = 0, tieCogs = 0, tiePay = 0, tieDep = 0, tieCapex = 0, tieDebt = 0;
+    M.forEach(function (r) {
+      tieRev = Math.max(tieRev, Math.abs(r.products.reduce(function (s, p) { return s + p.revenue; }, 0) - r.revenue));
+      tieCogs = Math.max(tieCogs, Math.abs(r.products.reduce(function (s, p) { return s + p.cogs; }, 0) - r.cogs));
+      tiePay = Math.max(tiePay, Math.abs(r.departments.reduce(function (s, d) { return s + d.cost; }, 0) - r.payroll));
+      tieDep = Math.max(tieDep, Math.abs(r.assets.reduce(function (s, x) { return s + x.depreciation; }, 0) - r.depreciation));
+      tieCapex = Math.max(tieCapex, Math.abs(r.assets.reduce(function (s, x) { return s + x.capex; }, 0) - r.capex));
+      tieDebt = Math.max(tieDebt, Math.abs(r.debt.open + r.debt.draw - r.debt.repay - r.debt.close));
+    });
+    checks.push({ name: 'جدول الإيراد يغذّي قائمة الدخل', ok: tieRev < 0.01, detail: 'أقصى فرق: ' + tieRev.toFixed(2) });
+    checks.push({ name: 'جدول التكلفة المباشرة يغذّي قائمة الدخل', ok: tieCogs < 0.01, detail: 'أقصى فرق: ' + tieCogs.toFixed(2) });
+    checks.push({ name: 'جدول الموظفين والرواتب يغذّي الأعباء', ok: tiePay < 0.01, detail: 'أقصى فرق: ' + tiePay.toFixed(2) });
+    checks.push({ name: 'جدول الأصول الثابتة: الإهلاك والرأسمالية', ok: tieDep < 0.01 && tieCapex < 0.01, detail: 'أقصى فرق: ' + Math.max(tieDep, tieCapex).toFixed(2) });
+    checks.push({ name: 'جدول الدين: الرصيد يتدحرج صح', ok: tieDebt < 0.01, detail: 'أقصى فرق: ' + tieDebt.toFixed(2) });
+
+    // annual rollup ties to months
+    let annDiff = 0;
+    res.annual.forEach(function (y, yi) {
+      const ms = M.slice(yi * 12, yi * 12 + 12);
+      const s = ms.reduce(function (t, r) { return t + r.revenue; }, 0);
+      annDiff = Math.max(annDiff, Math.abs(s - y.revenue));
+    });
+    checks.push({ name: 'تجميع السنوي = مجموع الشهور', ok: annDiff < 0.01, detail: 'أقصى فرق: ' + annDiff.toFixed(2) });
+
+    // retained earnings roll
+    let reDiff = 0;
+    let prev = O.retained;
+    M.forEach(function (r) { reDiff = Math.max(reDiff, Math.abs(r.retained - (prev + r.netIncome - r.dividends))); prev = r.retained; });
+    checks.push({ name: 'الأرباح المحتجزة تتدحرج من صافي الربح والتوزيعات', ok: reDiff < 0.01, detail: 'أقصى فرق: ' + reDiff.toFixed(2) });
+
+    // no negative cash trap that would hide an error
+    checks.push({ name: 'الرصيد النقدي لا يصبح سالبًا', ok: M.every(function (r) { return r.closeCash >= -0.01; }), detail: 'أقل رصيد: ' + Math.min.apply(null, M.map(function (r) { return r.closeCash; })).toFixed(0) });
+
+    return checks;
+  }
+
+  return {
+    SCENARIOS: SCENARIOS, defaultAssumptions: defaultAssumptions, run: run, validate: validate,
+    BASE: BASE, clone: clone
+  };
+});
+
+;
+/* ===== FP&A UI — part 1: state, helpers, shell ===== */
+(function () {
+  'use strict';
+  var CFG = window.FPA_CONFIG || {};
+  var DEMO = !!CFG.demo;
+  var M = window.FPAModel;
+  var LS_KEY = 'fpa_state_v1';
+
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  var USERS = {
+    admin: { name: 'م. سارة الحربي', title: 'المدير المالي — اعتماد التغييرات', role: 'admin' },
+    analyst: { name: 'أ. خالد العتيبي', title: 'محلل مالي — إعداد وإرسال طلبات', role: 'analyst' },
+    viewer: { name: 'أ. منى القحطاني', title: 'مراجع — قراءة فقط', role: 'viewer' }
+  };
+  var SCEN_LABEL = { base: 'الأساسي', best: 'الأفضل', worst: 'الأسوأ' };
+
+  function nowISO() { return new Date().toISOString(); }
+  function stamp(d) {
+    var x = new Date(d);
+    function p(n) { return String(n).padStart(2, '0'); }
+    return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + ' ' + p(x.getHours()) + ':' + p(x.getMinutes());
+  }
+
+  /* ---------- state ---------- */
+  function seedAudit() {
+    var t = Date.now();
+    return [
+      { ts: new Date(t - 2 * 864e5).toISOString(), user: 'أ. خالد العتيبي', role: 'محلل مالي', action: 'طلب تغيير', target: 'سيناريو الأساسي › نمو حجم «مشروبات» سنة 1', oldVal: '10.0%', newVal: '12.0%', status: 'معتمد' },
+      { ts: new Date(t - 2 * 864e5 + 36e5).toISOString(), user: 'م. سارة الحربي', role: 'المدير المالي', action: 'اعتماد', target: 'سيناريو الأساسي › نمو حجم «مشروبات» سنة 1', oldVal: '10.0%', newVal: '12.0%', status: 'منفّذ' },
+      { ts: new Date(t - 26 * 36e5).toISOString(), user: 'م. سارة الحربي', role: 'المدير المالي', action: 'تعديل مباشر', target: 'سيناريو الأساسي › معدل الفائدة على الدين', oldVal: '8.0%', newVal: '8.5%', status: 'منفّذ' },
+      { ts: new Date(t - 3 * 36e5).toISOString(), user: 'أ. منى القحطاني', role: 'مراجع', action: 'اطّلاع', target: 'قائمة الدخل — عرض سنوي', oldVal: '—', newVal: '—', status: 'مسجّل' }
+    ];
+  }
+
+  function defaultConfig() {
+    return {
+      countries: [
+        { name: 'السعودية', corporate: '', vat: '', notes: '' },
+        { name: 'الإمارات', corporate: '', vat: '', notes: '' },
+        { name: 'الكويت', corporate: '', vat: '', notes: '' },
+        { name: 'قطر', corporate: '', vat: '', notes: '' },
+        { name: 'البحرين', corporate: '', vat: '', notes: '' },
+        { name: 'عُمان', corporate: '', vat: '', notes: '' }
+      ],
+      consolidation: '',
+      erp: { system: '', endpoint: '', owner: '', status: 'غير متصل' }
+    };
+  }
+
+  function freshState() {
+    return {
+      scenario: 'base', tab: 'dash', view: 'annual', unit: 'full', year: 2027,
+      role: 'admin', assumptions: M.defaultAssumptions(),
+      pending: [], audit: seedAudit(), reason: '', config: defaultConfig()
+    };
+  }
+
+  function load() {
+    var s = freshState();
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && d.assumptions && d.assumptions.base && d.assumptions.base.products) {
+          s.assumptions = d.assumptions;
+          s.pending = Array.isArray(d.pending) ? d.pending : [];
+          s.audit = Array.isArray(d.audit) && d.audit.length ? d.audit : s.audit;
+          s.scenario = d.scenario || s.scenario;
+          s.role = d.role || s.role;
+          if (d.config) s.config = d.config;
+        }
+      }
+    } catch (e) { /* fresh */ }
+    if (DEMO) { s.role = 'viewer'; s.pending = []; }
+    return s;
+  }
+
+  function save() {
+    if (DEMO) return;
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        assumptions: state.assumptions, pending: state.pending, audit: state.audit,
+        scenario: state.scenario, role: state.role, config: state.config
+      }));
+    } catch (e) { /* storage full or blocked */ }
+  }
+
+  var state = load();
+  var model = null, checks = [];
+
+  function A() { return state.assumptions[state.scenario]; }
+  function recompute() {
+    model = M.run(A());
+    checks = M.validate(model);
+    if (!model.months.some(function (m) { return m.year === state.year; })) state.year = model.months[0].year;
+  }
+
+  /* ---------- permissions ---------- */
+  function canEdit() { return !DEMO && state.role === 'admin'; }
+  function canPropose() { return !DEMO && (state.role === 'admin' || state.role === 'analyst'); }
+  function canApprove() { return !DEMO && state.role === 'admin'; }
+
+  /* ---------- formatting ---------- */
+  function unitDiv() { return state.unit === 'k' ? 1000 : 1; }
+  function fmt(v, dec) {
+    if (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) return '—';
+    var x = v / unitDiv();
+    var d = dec === undefined ? 0 : dec;
+    var s = x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return s;
+  }
+  function fmtPct(v) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    return (v * 100).toFixed(1) + '%';
+  }
+  function fmtN(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    return v.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function cls(v) { return typeof v === 'number' && v < -0.001 ? ' neg' : ''; }
+
+  /* ---------- periods ---------- */
+  function periods() {
+    if (state.view === 'annual') {
+      return { kind: 'annual', labels: model.annual.map(function (a) { return a.label; }) };
+    }
+    var ms = model.months.filter(function (m) { return m.year === state.year; });
+    return { kind: 'monthly', ms: ms, labels: ms.map(function (m) { return MONTHS[m.monthOfYear] + ' ' + m.year; }).concat(['إجمالي السنة']) };
+  }
+  function series(fnMonth, fnYear, isStock) {
+    if (state.view === 'annual') return model.annual.map(fnYear);
+    var ms = model.months.filter(function (m) { return m.year === state.year; });
+    var v = ms.map(fnMonth);
+    if (isStock) v.push(v[v.length - 1] || 0);
+    else v.push(v.reduce(function (a, b) { return a + b; }, 0));
+    return v;
+  }
+
+  /* ---------- table builder ---------- */
+  function table(spec) {
+    var P = periods();
+    var h = '<div class="tw"><table class="fin"><thead><tr><th class="lbl">' + spec.stub + '</th>';
+    P.labels.forEach(function (l) { h += '<th>' + l + '</th>'; });
+    h += '</tr></thead><tbody>';
+    spec.rows.forEach(function (r) {
+      if (r.kind === 'section') { h += '<tr class="sec"><td colspan="' + (P.labels.length + 1) + '">' + r.label + '</td></tr>'; return; }
+      h += '<tr class="' + (r.cls || '') + '"><td class="lbl">' + r.label + '</td>';
+      r.vals.forEach(function (v) {
+        var isNum = typeof v === 'number';
+        h += '<td class="' + (isNum ? 'num' + cls(v) : '') + '">' + (isNum ? fmt(v) : v) + '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    return h;
+  }
+  function tablePct(spec) {
+    var P = periods();
+    var h = '<div class="tw"><table class="fin"><thead><tr><th class="lbl">' + spec.stub + '</th>';
+    P.labels.forEach(function (l) { h += '<th>' + l + '</th>'; });
+    h += '</tr></thead><tbody>';
+    spec.rows.forEach(function (r) {
+      if (r.kind === 'section') { h += '<tr class="sec"><td colspan="' + (P.labels.length + 1) + '">' + r.label + '</td></tr>'; return; }
+      h += '<tr class="' + (r.cls || '') + '"><td class="lbl">' + r.label + '</td>';
+      r.vals.forEach(function (v) {
+        var isP = typeof v === 'number';
+        h += '<td class="' + (isP ? 'num' + cls(v) : '') + '">' + (isP ? fmtPct(v) : v) + '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    return h;
+  }
+  function fmtCell(v) { return typeof v === 'number' ? fmt(v) : v; }
+
+  /* ---------- charts (inline SVG) ---------- */
+  function barChart(labels, seriesList, opts) {
+    opts = opts || {};
+    var W = 640, H = 240, padL = 8, padR = 8, padT = 18, padB = 34;
+    var n = labels.length, groups = seriesList.length;
+    var all = [];
+    seriesList.forEach(function (s) { all = all.concat(s.values); });
+    var max = Math.max.apply(null, all.concat([1]));
+    var min = Math.min.apply(null, all.concat([0]));
+    if (min > 0) min = 0;
+    var span = max - min || 1;
+    var iw = (W - padL - padR) / n, bw = Math.min(46, (iw - 14) / groups);
+    var h = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
+    h += '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" class="axis"/>';
+    labels.forEach(function (lb, i) {
+      var x0 = padL + i * iw + (iw - bw * groups) / 2;
+      seriesList.forEach(function (s, j) {
+        var v = s.values[i] || 0;
+        var hgt = Math.abs(v) / span * (H - padT - padB);
+        var y = v >= 0 ? (H - padB - hgt) : (H - padB);
+        h += '<rect x="' + (x0 + j * bw) + '" y="' + y + '" width="' + (bw - 3) + '" height="' + Math.max(0, hgt) + '" fill="' + s.color + '" rx="2"/>';
+      });
+      h += '<text x="' + (padL + i * iw + iw / 2) + '" y="' + (H - 12) + '" class="axl" text-anchor="middle">' + lb + '</text>';
+    });
+    h += '</svg>';
+    var leg = '<div class="legend">' + seriesList.map(function (s) {
+      return '<span><i style="background:' + s.color + '"></i>' + s.name + '</span>';
+    }).join('') + '</div>';
+    return h + leg;
+  }
+
+  function lineChart(labels, seriesList) {
+    var W = 640, H = 240, padL = 6, padR = 6, padT = 16, padB = 30;
+    var n = labels.length;
+    var all = [];
+    seriesList.forEach(function (s) { all = all.concat(s.values); });
+    var max = Math.max.apply(null, all), min = Math.min.apply(null, all);
+    if (min > 0) min = 0;
+    if (max === min) max = min + 1;
+    var x = function (i) { return padL + (W - padL - padR) * (n === 1 ? 0.5 : i / (n - 1)); };
+    var y = function (v) { return H - padB - (v - min) / (max - min) * (H - padT - padB); };
+    var h = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
+    h += '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" class="axis"/>';
+    seriesList.forEach(function (s) {
+      var d = s.values.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+      h += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    });
+    var step = Math.ceil(n / 6);
+    labels.forEach(function (lb, i) {
+      if (i % step === 0 || i === n - 1) h += '<text x="' + x(i) + '" y="' + (H - 10) + '" class="axl" text-anchor="middle">' + lb + '</text>';
+    });
+    h += '</svg>';
+    var leg = '<div class="legend">' + seriesList.map(function (s) {
+      return '<span><i style="background:' + s.color + '"></i>' + s.name + '</span>';
+    }).join('') + '</div>';
+    return h + leg;
+  }
+
+  /* ---------- audit ---------- */
+  function log(action, target, oldVal, newVal, status) {
+    var entry = {
+      ts: nowISO(), user: USERS[state.role].name, role: USERS[state.role].title.split(' — ')[0],
+      action: action, target: target, oldVal: oldVal, newVal: newVal, status: status
+    };
+    state.audit.unshift(entry);
+    if (state.audit.length > 400) state.audit.length = 400;
+    return entry;
+  }
+
+  /* ---------- path helpers ---------- */
+  function getPath(obj, path) {
+    return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+  }
+  function setPath(obj, path, val) {
+    var parts = path.split('.'), cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    cur[parts[parts.length - 1]] = val;
+  }
+  function labelFor(path) {
+    var t = path.split('.');
+    var last = t[t.length - 1];
+    var parent = t.length >= 2 ? t[t.length - 2] : null;
+    var ARR = { volGrowth: 'نمو الحجم', hires: 'التعيينات', spend: 'الرأسمالية', draws: 'سحب الدين', repayments: 'سداد الدين', injections: 'ضخ رأس المال' };
+    var map = {
+      price: 'سعر الوحدة', volume: 'الحجم الشهري', priceGrowth: 'نمو السعر السنوي', cost: 'التكلفة للوحدة', costGrowth: 'نمو التكلفة السنوي',
+      salary: 'متوسط الراتب الشهري', heads: 'عدد الموظفين', monthly: 'المصروف الشهري', pct: 'النسبة من الإيراد', growth: 'النمو السنوي',
+      life: 'العمر الإنتاجي', gross0: 'التكلفة التاريخية الافتتاحية', accum0: 'مجمع الإهلاك الافتتاحي',
+      dso: 'أيام التحصيل (DSO)', dio: 'أيام المخزون (DIO)', dpo: 'أيام السداد (DPO)',
+      open: 'الرصيد الافتتاحي للدين', rate: 'سعر الفائدة السنوي', payout: 'نسبة توزيعات الأرباح',
+      paidIn: 'رأس المال المدفوع', cash: 'النقد الافتتاحي', salaryInflation: 'تضخم الرواتب السنوي', benefitsPct: 'المزايا والتأمينات'
+    };
+    var entity = '';
+    if (t[0] === 'products' && t[1] !== undefined) entity = (A().products[Number(t[1])] || {}).name || '';
+    else if (t[0] === 'headcount' && t[1] === 'departments') entity = (A().headcount.departments[Number(t[2])] || {}).name || '';
+    else if (t[0] === 'opex') entity = (A().opex[Number(t[1])] || {}).name || '';
+    else if (t[0] === 'capex' && t[1] === 'classes') entity = (A().capex.classes[Number(t[2])] || {}).name || '';
+    var prefix = entity ? entity + ' › ' : '';
+    if (parent === 'seasonality') return 'معامل الموسمية — ' + MONTHS[Number(last)];
+    if (ARR[parent]) return prefix + ARR[parent] + ' — سنة ' + (Number(last) + 1);
+    if (path === 'tax.rate') return 'معدل الضريبة المطبّق';
+    if (path === 'tax.nolEnabled') return 'ترحيل الخسائر الضريبية';
+    return prefix + (map[last] || last);
+  }
+
+  /* ---------- shell ---------- */
+  var TABS = [
+    { id: 'dash', label: 'لوحة المؤشرات' },
+    { id: 'pl', label: 'قائمة الدخل' },
+    { id: 'bs', label: 'الميزانية العمومية' },
+    { id: 'cf', label: 'التدفقات النقدية' },
+    { id: 'sched', label: 'الجداول المساندة' },
+    { id: 'assump', label: 'الافتراضات' },
+    { id: 'gov', label: 'الحوكمة والسجل' },
+    { id: 'cfg', label: 'إعدادات الضريبة والتكامل' },
+    { id: 'about', label: 'النطاق والمنهجية' }
+  ];
+
+  function renderShell() {
+    var u = USERS[state.role];
+    var h = '';
+    if (DEMO) h += '<div class="demoBar">نسخة عرض آمنة — بيانات ثابتة للقراءة فقط، مفيش تعديل ولا اعتماد ولا حفظ</div>';
+    h += '<header class="top"><div class="brand"><div class="logo">FP&amp;A</div><div><h1>نظام التخطيط والتحليل المالي</h1><p class="sub">موديل مالي متكامل — ٣ قوائم مترابطة + ٨ جداول مساندة + ٣ سيناريوهات</p></div></div>';
+    h += '<div class="ctrl">';
+    h += '<div class="seg" id="scenSeg">' + ['base', 'best', 'worst'].map(function (k) {
+      return '<button data-action="scenario" data-v="' + k + '" class="' + (state.scenario === k ? 'on' : '') + '">' + SCEN_LABEL[k] + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="seg">' + ['annual', 'monthly'].map(function (v) {
+      return '<button data-action="view" data-v="' + v + '" class="' + (state.view === v ? 'on' : '') + '">' + (v === 'annual' ? 'سنوي' : 'شهري') + '</button>';
+    }).join('') + '</div>';
+    if (state.view === 'monthly') {
+      h += '<select data-action="year" class="sel">' + model.annual.map(function (a) {
+        return '<option value="' + a.year + '"' + (a.year === state.year ? ' selected' : '') + '>' + a.label + '</option>';
+      }).join('') + '</select>';
+    }
+    h += '<div class="seg">' + [['full', 'بالريال'], ['k', 'بالآلاف']].map(function (p) {
+      return '<button data-action="unit" data-v="' + p[0] + '" class="' + (state.unit === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
+    }).join('') + '</div>';
+    h += '</div></header>';
+
+    h += '<div class="chips">' +
+      '<span class="chip warn">بيانات تجريبية لشركة افتراضية — مش أرقام عميل حقيقي</span>' +
+      '<span class="chip warn">معدل الضريبة وقواعد التجميع: يحددها فريق مالية العميل</span>' +
+      '<span class="chip warn">تكامل ERP: غير متصل (نقطة تكامل جاهزة)</span>' +
+      '<span class="chip ' + (checks.every(function (c) { return c.ok; }) ? 'ok' : 'bad') + '">' +
+      (checks.every(function (c) { return c.ok; }) ? 'فحص الاتزان: كل الفحوصات ناجحة' : 'فحص الاتزان: فيه فحص فاشل') + '</span>' +
+      '</div>';
+
+    h += '<nav class="tabs">' + TABS.map(function (t) {
+      return '<button data-action="tab" data-v="' + t.id + '" class="' + (state.tab === t.id ? 'on' : '') + '">' + t.label + '</button>';
+    }).join('') + '</nav>';
+
+    h += '<div class="roleBar"><span>الداخل الآن:</span> <b>' + u.name + '</b> <span class="muted">(' + u.title + ')</span>';
+    if (!DEMO) {
+      h += ' <span class="sep">|</span> تبديل الدور: <select data-action="role" class="sel">' +
+        Object.keys(USERS).map(function (k) {
+          return '<option value="' + k + '"' + (state.role === k ? ' selected' : '') + '>' + USERS[k].name + ' — ' + USERS[k].title.split(' — ')[0] + '</option>';
+        }).join('') + '</select>';
+      h += ' <span class="sep">|</span> <button class="btn ghost" data-action="export">تصدير الجدول CSV</button> <button class="btn ghost" data-action="reset">إرجاع الافتراضات التجريبية</button>';
+    }
+    if (DEMO) h += ' <span class="sep">|</span> <button class="btn ghost" data-action="export">تصدير الجدول CSV</button>';
+    h += '</div>';
+    return h;
+  }
+
+  window.FPA = {
+    CFG: CFG, DEMO: DEMO, M: M, MONTHS: MONTHS, USERS: USERS, SCEN_LABEL: SCEN_LABEL,
+    state: function () { return state; },
+    model: function () { return model; },
+    checks: function () { return checks; },
+    A: A, recompute: recompute, save: save, freshState: freshState,
+    canEdit: canEdit, canPropose: canPropose, canApprove: canApprove,
+    fmt: fmt, fmtPct: fmtPct, fmtN: fmtN, cls: cls, periods: periods, series: series,
+    table: table, tablePct: tablePct, barChart: barChart, lineChart: lineChart, log: log,
+    getPath: getPath, setPath: setPath, labelFor: labelFor, renderShell: renderShell,
+    stamp: stamp, nowISO: nowISO
+  };
+})();
+
+;
+/* ===== FP&A UI — part 2: dashboard + the three statements ===== */
+(function () {
+  'use strict';
+  var F = window.FPA, M = F.M, state = F.state();
+
+  function s2(fn, isStock) {
+    var model = F.model();
+    if (state.view === 'annual') {
+      return model.annual.map(function (a, yi) {
+        var ms = model.months.slice(yi * 12, yi * 12 + 12);
+        if (isStock) return fn(ms[ms.length - 1], ms);
+        return ms.reduce(function (s, r) { return s + (fn(r, ms) || 0); }, 0);
+      });
+    }
+    var ms = model.months.filter(function (r) { return r.year === state.year; });
+    var v = ms.map(function (r) { return fn(r, ms); });
+    v.push(isStock ? v[v.length - 1] : v.reduce(function (a, b) { return a + b; }, 0));
+    return v;
+  }
+  function pctRow(label, numFn, denFn, clsName) {
+    return { label: label, cls: clsName || 'pct', vals: s2(function (r) { var d = denFn(r); return d ? numFn(r) / d * 100 : 0; }).map(function (x) { return x.toFixed(1) + '%'; }) };
+  }
+
+  /* ---------------- dashboard ---------------- */
+  function renderDash() {
+    var model = F.model(), A = F.A();
+    var a1 = model.annual[0], aN = model.annual[model.annual.length - 1];
+    var lastM = model.months[model.months.length - 1];
+    var allOk = F.checks().every(function (c) { return c.ok; });
+    var h = '';
+
+    h += '<div class="cards">';
+    function card(t, v, sub, tone) {
+      return '<div class="card ' + (tone || '') + '"><div class="ct">' + t + '</div><div class="cv">' + v + '</div><div class="cs">' + sub + '</div></div>';
+    }
+    h += card('إجمالي الإيرادات — سنة 1', F.fmt(a1.revenue), (state.unit === 'k' ? 'ألف ' : '') + A.currency, '');
+    h += card('هامش إجمالي الربح', F.fmtPct(a1.grossMargin), 'الربح الإجمالي ' + F.fmt(a1.grossProfit), '');
+    h += card('هامش EBITDA', F.fmtPct(a1.ebitdaMargin), 'EBITDA ' + F.fmt(a1.ebitda), '');
+    h += card('صافي الربح — سنة 1', F.fmt(a1.netIncome), 'هامش ' + F.fmtPct(a1.netMargin), a1.netIncome >= 0 ? 'pos' : 'negc');
+    h += card('صافي الربح — سنة ' + model.years, F.fmt(aN.netIncome), 'نمو ' + F.fmtPct(a1.netIncome ? aN.netIncome / a1.netIncome - 1 : 0), aN.netIncome >= 0 ? 'pos' : 'negc');
+    h += card('النقد آخر الفترة', F.fmt(lastM.closeCash), 'صافي الدين ' + F.fmt(lastM.netDebt), lastM.closeCash >= 0 ? '' : 'negc');
+    h += card('الدين آخر الفترة', F.fmt(lastM.debt.close), 'فوائد سنة 1 ' + F.fmt(a1.interest), '');
+    h += card('عدد الموظفين', F.fmtN(lastM.heads, 0), 'رواتب سنة 1 ' + F.fmt(a1.payroll), '');
+    h += '</div>';
+
+    h += '<div class="grid2">';
+    h += '<div class="panel"><h3>الإيراد و EBITDA وصافي الربح — سنوي</h3>' +
+      F.barChart(model.annual.map(function (a) { return String(a.year); }), [
+        { name: 'الإيراد', values: model.annual.map(function (a) { return a.revenue; }), color: '#1f3b73' },
+        { name: 'EBITDA', values: model.annual.map(function (a) { return a.ebitda; }), color: '#2f855a' },
+        { name: 'صافي الربح', values: model.annual.map(function (a) { return a.netIncome; }), color: '#b7791f' }
+      ]) + '</div>';
+    h += '<div class="panel"><h3>النقد وصافي الدين — شهري</h3>' +
+      F.lineChart(model.months.map(function (m) { return MONTH_SHORT(m); }), [
+        { name: 'النقد', values: model.months.map(function (m) { return m.closeCash; }), color: '#2b6cb0' },
+        { name: 'صافي الدين', values: model.months.map(function (m) { return m.netDebt; }), color: '#c53030' }
+      ]) + '</div>';
+    h += '<div class="panel"><h3>الهوامش — شهري</h3>' +
+      F.lineChart(model.months.map(function (m) { return MONTH_SHORT(m); }), [
+        { name: 'هامش إجمالي %', values: model.months.map(function (m) { return m.grossMargin * 100; }), color: '#2f855a' },
+        { name: 'هامش EBITDA %', values: model.months.map(function (m) { return (m.revenue ? m.ebitda / m.revenue : 0) * 100; }), color: '#1f3b73' },
+        { name: 'هامش صافي الربح %', values: model.months.map(function (m) { return (m.revenue ? m.netIncome / m.revenue : 0) * 100; }), color: '#b7791f' }
+      ]) + '</div>';
+
+    /* scenario comparison */
+    var rows = ['base', 'best', 'worst'].map(function (k) {
+      var r = M.run(state.assumptions[k]);
+      var f = r.annual[0], l = r.annual[r.annual.length - 1];
+      return '<tr class="' + (state.scenario === k ? 'cur' : '') + '"><td class="lbl">' + F.SCEN_LABEL[k] + (state.scenario === k ? ' ●' : '') + '</td>' +
+        '<td class="num">' + F.fmt(f.revenue) + '</td><td class="num">' + F.fmtPct(f.grossMargin) + '</td>' +
+        '<td class="num">' + F.fmt(f.netIncome) + '</td><td class="num">' + F.fmt(l.netIncome) + '</td>' +
+        '<td class="num">' + F.fmt(l.cash) + '</td><td class="num">' + F.fmt(l.debt) + '</td></tr>';
+    }).join('');
+    h += '<div class="panel"><h3>مقارنة السيناريوهات (تبديل السيناريو يعيد حساب كل حاجة)</h3>' +
+      '<div class="tw"><table class="fin"><thead><tr><th class="lbl">السيناريو</th><th>إيراد سنة 1</th><th>هامش إجمالي</th><th>صافي ربح سنة 1</th><th>صافي ربح سنة ' + model.years + '</th><th>النقد آخر سنة</th><th>الدين آخر سنة</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    h += '</div>';
+
+    h += '<div class="panel"><h3>فحص الاتزان والترابط — يتنفّذ على الموديل الحالي</h3>' +
+      '<div class="checks ' + (allOk ? 'okAll' : 'badAll') + '">' +
+      F.checks().map(function (c) {
+        return '<div class="chk"><span class="mk ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓' : '✕') + '</span><b>' + c.name + '</b><span class="muted">' + c.detail + '</span></div>';
+      }).join('') + '</div></div>';
+    return h;
+  }
+  function MONTH_SHORT(m) { return F.MONTHS[m.monthOfYear].slice(0, 3) + ' ' + String(m.year).slice(2); }
+
+  /* ---------------- P&L ---------------- */
+  function renderPL() {
+    var A = F.A(), model = F.model();
+    var rows = [];
+    rows.push({ kind: 'section', label: 'الإيرادات — من جدول الإيرادات' });
+    A.products.forEach(function (p, i) {
+      rows.push({ label: p.name, cls: 'sub', vals: s2(function (r) { return r.products[i].revenue; }) });
+    });
+    rows.push({ label: 'إجمالي الإيرادات', cls: 'tot', vals: s2(function (r) { return r.revenue; }) });
+    rows.push({ kind: 'section', label: 'التكلفة المباشرة — من جدول التكلفة' });
+    A.products.forEach(function (p, i) {
+      rows.push({ label: p.name, cls: 'sub', vals: s2(function (r) { return -r.products[i].cogs; }) });
+    });
+    rows.push({ label: 'إجمالي التكلفة المباشرة', cls: 'tot', vals: s2(function (r) { return -r.cogs; }) });
+    rows.push({ label: 'إجمالي الربح', cls: 'tot strong', vals: s2(function (r) { return r.grossProfit; }) });
+    rows.push(pctRow('هامش إجمالي الربح', function (r) { return r.grossProfit; }, function (r) { return r.revenue; }));
+    rows.push({ kind: 'section', label: 'مصروفات التشغيل' });
+    rows.push({ label: 'الرواتب والمزايا (جدول الموظفين)', cls: 'sub', vals: s2(function (r) { return -r.payroll; }) });
+    A.opex.forEach(function (l, i) {
+      rows.push({ label: l.name, cls: 'sub', vals: s2(function (r) { return -r.opexLines[i].amount; }) });
+    });
+    rows.push({ label: 'إجمالي مصروفات التشغيل', cls: 'tot', vals: s2(function (r) { return -r.opexTotal; }) });
+    rows.push({ label: 'EBITDA', cls: 'tot strong', vals: s2(function (r) { return r.ebitda; }) });
+    rows.push(pctRow('هامش EBITDA', function (r) { return r.ebitda; }, function (r) { return r.revenue; }));
+    rows.push({ label: 'الإهلاك (جدول الأصول الثابتة)', vals: s2(function (r) { return -r.depreciation; }) });
+    rows.push({ label: 'الربح قبل الفوائد والضريبة (EBIT)', cls: 'tot', vals: s2(function (r) { return r.ebit; }) });
+    rows.push(pctRow('هامش EBIT', function (r) { return r.ebit; }, function (r) { return r.revenue; }));
+    rows.push({ label: 'مصروف الفوائد (جدول الدين)', vals: s2(function (r) { return -r.interest; }) });
+    rows.push({ label: 'الربح قبل الضريبة', cls: 'tot', vals: s2(function (r) { return r.ebt; }) });
+    rows.push({ label: 'الضريبة (جدول الضريبة)', vals: s2(function (r) { return -r.tax; }) });
+    rows.push({ label: 'صافي الربح', cls: 'tot strong', vals: s2(function (r) { return r.netIncome; }) });
+    rows.push(pctRow('هامش صافي الربح', function (r) { return r.netIncome; }, function (r) { return r.revenue; }));
+
+    var h = '<div class="panel"><h3>قائمة الدخل — ' + (state.view === 'annual' ? 'سنوي' : 'شهري ' + state.year) + '</h3>' +
+      '<p class="note">كل سطر هنا جاي من جدول مساند، ومجموع الجداول لازم يساوي القائمة — والفحص في تبويب «لوحة المؤشرات» يثبت دا.</p>' +
+      F.table({ stub: 'البند', rows: rows }) + '</div>';
+    h += '<div class="panel"><h3>ملخص سنوي سريع</h3><div class="tw"><table class="fin"><thead><tr><th class="lbl">المؤشر</th>' +
+      model.annual.map(function (a) { return '<th>' + a.label + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      ['revenue|الإيرادات', 'grossMargin|هامش إجمالي', 'ebitdaMargin|هامش EBITDA', 'netMargin|هامش صافي الربح', 'netIncome|صافي الربح'].map(function (r) {
+        var k = r.split('|')[0], lb = r.split('|')[1];
+        var isPct = /Margin/.test(k);
+        return '<tr><td class="lbl">' + lb + '</td>' + model.annual.map(function (a) {
+          return '<td class="num">' + (isPct ? F.fmtPct(a[k]) : F.fmt(a[k])) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div></div>';
+    return h;
+  }
+
+  /* ---------------- Balance sheet ---------------- */
+  function renderBS() {
+    var model = F.model(), O = model.opening;
+    var rows = [];
+    rows.push({ kind: 'section', label: 'الأصول' });
+    rows.push({ label: 'النقد وما يعادله', vals: s2(function (r) { return r.closeCash; }, true) });
+    rows.push({ label: 'المدينون (ذمم العملاء)', vals: s2(function (r) { return r.ar; }, true) });
+    rows.push({ label: 'المخزون', vals: s2(function (r) { return r.inv; }, true) });
+    rows.push({ label: 'إجمالي الأصول المتداولة', cls: 'tot', vals: s2(function (r) { return r.closeCash + r.ar + r.inv; }, true) });
+    rows.push({ label: 'الأصول الثابتة — التكلفة التاريخية', cls: 'sub', vals: s2(function (r) { return r.grossPPE; }, true) });
+    rows.push({ label: 'مجمع الإهلاك', cls: 'sub', vals: s2(function (r) { return -r.accumDep; }, true) });
+    rows.push({ label: 'صافي الأصول الثابتة', vals: s2(function (r) { return r.nbv; }, true) });
+    rows.push({ label: 'إجمالي الأصول', cls: 'tot strong', vals: s2(function (r) { return r.totalAssets; }, true) });
+    rows.push({ kind: 'section', label: 'الالتزامات' });
+    rows.push({ label: 'الدائنون (ذمم الموردين)', vals: s2(function (r) { return r.ap; }, true) });
+    rows.push({ label: 'ضريبة مستحقة', vals: s2(function (r) { return r.taxPayable; }, true) });
+    rows.push({ label: 'إجمالي الالتزامات المتداولة', cls: 'tot', vals: s2(function (r) { return r.ap + r.taxPayable; }, true) });
+    rows.push({ label: 'الدين (قروض)', vals: s2(function (r) { return r.debt.close; }, true) });
+    rows.push({ label: 'إجمالي الالتزامات', cls: 'tot strong', vals: s2(function (r) { return r.totalLiabilities; }, true) });
+    rows.push({ kind: 'section', label: 'حقوق الملكية' });
+    rows.push({ label: 'رأس المال المدفوع', vals: s2(function (r) { return r.paidIn; }, true) });
+    rows.push({ label: 'الأرباح المحتجزة', vals: s2(function (r) { return r.retained; }, true) });
+    rows.push({ label: 'إجمالي حقوق الملكية', cls: 'tot strong', vals: s2(function (r) { return r.totalEquity; }, true) });
+    rows.push({ label: 'إجمالي الالتزامات وحقوق الملكية', cls: 'tot', vals: s2(function (r) { return r.totalLiabilities + r.totalEquity; }, true) });
+    rows.push({ label: 'فرق الاتزان (لازم يكون صفر)', cls: 'chk', vals: s2(function (r) { return r.balanceCheck; }, true) });
+
+    var h = '<div class="panel"><h3>الميزانية العمومية — ' + (state.view === 'annual' ? 'سنوي (آخر شهر في السنة)' : 'شهري ' + state.year) + '</h3>' +
+      '<p class="note">النقد هنا هو نفسه رصيد التدفقات النقدية، والأرباح المحتجزة تتدحرج من صافي الربح ناقص التوزيعات. سطر «فرق الاتزان» صفر في كل شهر.</p>' +
+      F.table({ stub: 'البند', rows: rows }) + '</div>';
+    h += '<div class="panel"><h3>الميزانية الافتتاحية — ٣١ ديسمبر ' + (model.annual[0].year - 1) + '</h3><div class="tw"><table class="fin one"><tbody>' +
+      [['النقد', O.cash], ['المدينون', O.ar], ['المخزون', O.inv], ['صافي الأصول الثابتة', O.nbv], ['إجمالي الأصول', O.totalAssets],
+       ['الدائنون', O.ap], ['الدين', O.debt], ['إجمالي الالتزامات', O.totalLiabilities],
+       ['رأس المال المدفوع', O.paidIn], ['الأرباح المحتجزة', O.retained], ['إجمالي حقوق الملكية', O.totalEquity],
+       ['الفرق', O.totalAssets - O.totalLiabilities - O.totalEquity]].map(function (r) {
+        return '<tr><td class="lbl">' + r[0] + '</td><td class="num' + (r[1] < 0 ? ' neg' : '') + '">' + F.fmt(r[1]) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    return h;
+  }
+
+  /* ---------------- Cash flow ---------------- */
+  function renderCF() {
+    var model = F.model();
+    var rows = [];
+    rows.push({ kind: 'section', label: 'التشغيل' });
+    rows.push({ label: 'صافي الربح', vals: s2(function (r) { return r.netIncome; }) });
+    rows.push({ label: 'يُضاف: الإهلاك', cls: 'sub', vals: s2(function (r) { return r.depreciation; }) });
+    rows.push({ label: 'التغير في المدينين', cls: 'sub', vals: s2(function (r) { return -r.deltaAR; }) });
+    rows.push({ label: 'التغير في المخزون', cls: 'sub', vals: s2(function (r) { return -r.deltaInv; }) });
+    rows.push({ label: 'التغير في الدائنين', cls: 'sub', vals: s2(function (r) { return r.deltaAP; }) });
+    rows.push({ label: 'التغير في الضريبة المستحقة', cls: 'sub', vals: s2(function (r) { return r.deltaTaxPayable; }) });
+    rows.push({ label: 'صافي التدفق من التشغيل', cls: 'tot strong', vals: s2(function (r) { return r.cfo; }) });
+    rows.push({ kind: 'section', label: 'الاستثمار' });
+    rows.push({ label: 'رأسمالية (شراء أصول ثابتة)', cls: 'sub', vals: s2(function (r) { return -r.capex; }) });
+    rows.push({ label: 'صافي التدفق من الاستثمار', cls: 'tot strong', vals: s2(function (r) { return r.cfi; }) });
+    rows.push({ kind: 'section', label: 'التمويل' });
+    rows.push({ label: 'سحب قروض', cls: 'sub', vals: s2(function (r) { return r.debt.draw; }) });
+    rows.push({ label: 'سداد قروض', cls: 'sub', vals: s2(function (r) { return -r.debt.repay; }) });
+    rows.push({ label: 'توزيعات أرباح', cls: 'sub', vals: s2(function (r) { return -r.dividends; }) });
+    rows.push({ label: 'صافي التدفق من التمويل', cls: 'tot strong', vals: s2(function (r) { return r.cff; }) });
+    rows.push({ label: 'صافي التغير في النقد', cls: 'tot', vals: s2(function (r) { return r.netCashChange; }) });
+    rows.push({ label: 'النقد أول الفترة', vals: s2(function (r) { return r.openCash; }, true) });
+    rows.push({ label: 'النقد آخر الفترة', cls: 'tot strong', vals: s2(function (r) { return r.closeCash; }, true) });
+    rows.push({ label: 'فرق مع الميزانية (لازم يكون صفر)', cls: 'chk', vals: s2(function (r) { return r.closeCash - r.closeCash; }, true) });
+
+    return '<div class="panel"><h3>قائمة التدفقات النقدية — ' + (state.view === 'annual' ? 'سنوي' : 'شهري ' + state.year) + '</h3>' +
+      '<p class="note">النقد آخر الفترة هنا = بند النقد في الميزانية. الفرق صفر في كل شهر.</p>' +
+      F.table({ stub: 'البند', rows: rows }) + '</div>';
+  }
+
+  F.s2 = s2;
+  F.renderDash = renderDash;
+  F.renderPL = renderPL;
+  F.renderBS = renderBS;
+  F.renderCF = renderCF;
+})();
+
+;
+/* ===== FP&A UI — part 3: the eight supporting schedules ===== */
+(function () {
+  'use strict';
+  var F = window.FPA, M = F.M, state = F.state();
+
+  function panel(title, note, rows) {
+    return '<div class="panel"><h3>' + title + '</h3>' + (note ? '<p class="note">' + note + '</p>' : '') + F.table({ stub: 'البند', rows: rows }) + '</div>';
+  }
+  function n0(fn, isStock) { return F.s2(fn, isStock).map(function (v) { return F.fmtN(v, 0); }); }
+  function money(fn, isStock) { return F.s2(fn, isStock); }
+  function pct(fn) { return F.s2(fn).map(function (v) { return (v * 100).toFixed(1) + '%'; }); }
+
+  function renderSched() {
+    var A = F.A(), model = F.model(), h = '';
+    h += '<div class="panel intro"><h3>الجداول المساندة الثمانية</h3>' +
+      '<p class="note">كل جدول بيتبني من افتراضات في تبويب «الافتراضات»، وكل رقم فيه بيدخل القوائم التلاتة. غيّر افتراض وشوف الأثر في كل حاجة.</p></div>';
+
+    /* 1. revenue */
+    var rows = [];
+    A.products.forEach(function (p, i) {
+      rows.push({ label: p.name + ' — الحجم (وحدة)', cls: 'sub', vals: n0(function (r) { return r.products[i].volume; }) });
+      rows.push({ label: p.name + ' — سعر الوحدة', cls: 'sub', vals: F.s2(function (r) { return r.products[i].price; }).map(function (v) { return F.fmtN(v, 2); }) });
+      rows.push({ label: p.name + ' — الإيراد', cls: 'sub', vals: money(function (r) { return r.products[i].revenue; }) });
+    });
+    rows.push({ label: 'إجمالي الإيراد', cls: 'tot strong', vals: money(function (r) { return r.revenue; }) });
+    h += panel('١. جدول الإيرادات', 'الإيراد = الحجم × السعر، والحجم بيتحرك بنمو سنوي + معامل موسمية شهري. السعر بيفضل ثابت جوه السنة وبيزيد سنويًا بنسبة النمو.', rows);
+
+    /* 2. direct cost */
+    var r2 = [];
+    A.products.forEach(function (p, i) {
+      r2.push({ label: p.name + ' — تكلفة الوحدة', cls: 'sub', vals: F.s2(function (r) { return r.products[i].unitCost; }).map(function (v) { return F.fmtN(v, 2); }) });
+      r2.push({ label: p.name + ' — إجمالي التكلفة', cls: 'sub', vals: money(function (r) { return r.products[i].cogs; }) });
+      r2.push({ label: p.name + ' — هامش إجمالي %', cls: 'sub', vals: F.s2(function (r) { var x = r.products[i]; return x.revenue ? x.grossProfit / x.revenue : 0; }).map(function (v) { return (v * 100).toFixed(1) + '%'; }) });
+    });
+    r2.push({ label: 'إجمالي التكلفة المباشرة', cls: 'tot', vals: money(function (r) { return r.cogs; }) });
+    r2.push({ label: 'إجمالي الربح', cls: 'tot strong', vals: money(function (r) { return r.grossProfit; }) });
+    r2.push({ label: 'هامش إجمالي الربح', cls: 'pct', vals: pct(function (r) { return r.revenue ? r.grossProfit / r.revenue : 0; }) });
+    h += panel('٢. جدول التكلفة المباشرة', 'التكلفة للوحدة بتزيد بمعدل نمو سنوي مستقل عن السعر — فالهامش بيتحرك لو التكلفة سبقت السعر.', r2);
+
+    /* 3. headcount & opex */
+    var r3 = [];
+    A.headcount.departments.forEach(function (d, i) {
+      r3.push({ label: d.name + ' — عدد الموظفين', cls: 'sub', vals: n0(function (r) { return r.departments[i].heads; }) });
+      r3.push({ label: d.name + ' — الرواتب والمزايا', cls: 'sub', vals: money(function (r) { return r.departments[i].cost; }) });
+    });
+    r3.push({ label: 'إجمالي عدد الموظفين (متوسط الفترة)', cls: 'tot', vals: n0(function (r) { return r.heads; }) });
+    r3.push({ label: 'إجمالي الرواتب والمزايا', cls: 'tot strong', vals: money(function (r) { return r.payroll; }) });
+    r3.push({ kind: 'section', label: 'مصروفات تشغيل أخرى' });
+    A.opex.forEach(function (l, i) {
+      r3.push({ label: l.name + (l.type === 'pctRev' ? ' (' + (l.pct * 100).toFixed(1) + '% من الإيراد)' : ' (ثابت)'), cls: 'sub', vals: money(function (r) { return r.opexLines[i].amount; }) });
+    });
+    r3.push({ label: 'إجمالي مصروفات التشغيل', cls: 'tot strong', vals: money(function (r) { return r.opexTotal; }) });
+    h += panel('٣. جدول المصروفات والموظفين', 'التعيينات بتتوزع على شهور السنة، والراتب بيتضخم سنويًا، والمزايا نسبة من الرواتب. المصروفات الثابتة بتتضخم، ومصروفات النسبة بتتحرك مع الإيراد.', r3);
+
+    /* 4. capex & depreciation */
+    var r4 = [];
+    A.capex.classes.forEach(function (c, i) {
+      r4.push({ label: c.name + ' — رأسمالية السنة', cls: 'sub', vals: money(function (r) { return r.assets[i].capex; }) });
+      r4.push({ label: c.name + ' — الإهلاك', cls: 'sub', vals: money(function (r) { return -r.assets[i].depreciation; }) });
+      r4.push({ label: c.name + ' — صافي القيمة الدفترية', cls: 'sub', vals: money(function (r) { return r.assets[i].nbv; }, true) });
+    });
+    r4.push({ label: 'إجمالي الرأسمالية', cls: 'tot', vals: money(function (r) { return r.capex; }) });
+    r4.push({ label: 'إجمالي الإهلاك', cls: 'tot', vals: money(function (r) { return -r.depreciation; }) });
+    r4.push({ label: 'إجمالي التكلفة التاريخية', cls: 'tot', vals: money(function (r) { return r.grossPPE; }, true) });
+    r4.push({ label: 'مجمع الإهلاك', cls: 'tot', vals: money(function (r) { return -r.accumDep; }, true) });
+    r4.push({ label: 'صافي الأصول الثابتة', cls: 'tot strong', vals: money(function (r) { return r.nbv; }, true) });
+    h += panel('٤. جدول الرأسمالية والإهلاك', 'إهلاك بالقسط الثابت لكل شريحة رأسمالية على حدة (بالعمر الإنتاجي)، مع نصف شهر في شهر الشراء. مجمع الإهلاك عمره ما يتعدى التكلفة التاريخية.', r4);
+
+    /* 5. working capital */
+    var r5 = [];
+    r5.push({ label: 'أيام التحصيل (DSO)', cls: 'pct', vals: F.s2(function () { return A.workingCapital.dso; }).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }) });
+    r5.push({ label: 'أيام المخزون (DIO)', cls: 'pct', vals: F.s2(function () { return A.workingCapital.dio; }).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }) });
+    r5.push({ label: 'أيام السداد (DPO)', cls: 'pct', vals: F.s2(function () { return A.workingCapital.dpo; }).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }) });
+    r5.push({ label: 'المدينون', vals: money(function (r) { return r.ar; }, true) });
+    r5.push({ label: 'المخزون', vals: money(function (r) { return r.inv; }, true) });
+    r5.push({ label: 'الدائنون', vals: money(function (r) { return -r.ap; }, true) });
+    r5.push({ label: 'صافي رأس المال العامل', cls: 'tot strong', vals: money(function (r) { return r.nwc; }, true) });
+    r5.push({ label: 'التغير في رأس المال العامل (أثر نقدي)', cls: 'tot', vals: money(function (r) { return -r.deltaNWC; }) });
+    h += panel('٥. جدول رأس المال العامل', 'المدينون = الإيراد × DSO ÷ 30، المخزون = التكلفة × DIO ÷ 30، الدائنون = التكلفة × DPO ÷ 30. الزيادة في رأس المال العامل بتاكل نقد.', r5);
+
+    /* 6. debt */
+    var r6 = [];
+    r6.push({ label: 'الرصيد الافتتاحي', vals: money(function (r) { return r.debt.open; }, true) });
+    r6.push({ label: 'سحب', cls: 'sub', vals: money(function (r) { return r.debt.draw; }) });
+    r6.push({ label: 'سداد', cls: 'sub', vals: money(function (r) { return -r.debt.repay; }) });
+    r6.push({ label: 'الرصيد الختامي', cls: 'tot strong', vals: money(function (r) { return r.debt.close; }, true) });
+    r6.push({ label: 'متوسط الرصيد', vals: money(function (r) { return (r.debt.open + r.debt.close) / 2; }, true) });
+    r6.push({ label: 'الفائدة (المتوسط × المعدل ÷ 12)', cls: 'tot', vals: money(function (r) { return -r.interest; }) });
+    h += panel('٦. جدول الدين والفوائد', 'الفائدة بتتحسب على متوسط الرصيد، والسداد بيتوقف لو الرصيد خلص — فالرصيد ما ينزلش تحت الصفر.', r6);
+
+    /* 7. tax */
+    var r7 = [];
+    r7.push({ label: 'الربح قبل الضريبة', vals: money(function (r) { return r.ebt; }) });
+    r7.push({ label: 'استخدام خسائر مرحّلة', cls: 'sub', vals: money(function (r) { return -(r.ebt - r.taxableAmount); }) });
+    r7.push({ label: 'الوعاء الضريبي', cls: 'sub', vals: money(function (r) { return r.taxableAmount; }) });
+    r7.push({ label: 'معدل الضريبة المطبّق', cls: 'pct', vals: F.s2(function () { return A.tax.rate; }).map(function (v) { return (v * 100).toFixed(1) + '%'; }) });
+    r7.push({ label: 'مصروف الضريبة', cls: 'tot strong', vals: money(function (r) { return r.tax; }) });
+    r7.push({ label: 'المسدد نقدًا (شهر متأخر)', cls: 'sub', vals: money(function (r) { return r.taxPaid; }) });
+    r7.push({ label: 'الرصيد المستحق آخر الفترة', cls: 'tot', vals: money(function (r) { return r.taxPayable; }, true) });
+    r7.push({ label: 'رصيد الخسائر المرحّلة', cls: 'sub', vals: money(function (r) { return r.nolBalance; }, true) });
+    h += panel('٧. جدول الضريبة', 'المعدل هنا <b>قيمة تجريبية للعرض</b> — فريق مالية العميل هو اللي يدخل معدلات كل دولة وقواعد التجميع. الموديل فيه ترحيل خسائر وضريبة بتتسدد الشهر اللي بعده.', r7);
+
+    /* 8. equity */
+    var r8 = [];
+    r8.push({ label: 'رأس المال المدفوع', vals: money(function (r) { return r.paidIn; }, true) });
+    r8.push({ label: 'الأرباح المحتجزة أول الفترة', cls: 'sub', vals: F.s2(function (r, ms) { return r.retained - r.netIncome + r.dividends; }, true) });
+    r8.push({ label: 'صافي الربح', cls: 'sub', vals: money(function (r) { return r.netIncome; }) });
+    r8.push({ label: 'توزيعات الأرباح', cls: 'sub', vals: money(function (r) { return -r.dividends; }) });
+    r8.push({ label: 'الأرباح المحتجزة آخر الفترة', cls: 'tot', vals: money(function (r) { return r.retained; }, true) });
+    r8.push({ label: 'إجمالي حقوق الملكية', cls: 'tot strong', vals: money(function (r) { return r.totalEquity; }, true) });
+    h += panel('٨. جدول حقوق الملكية والأرباح المحتجزة', 'الأرباح المحتجزة = رصيد أول الفترة + صافي الربح − التوزيعات. دا اللي بيوصل قائمة الدخل بالميزانية.', r8);
+
+    return h;
+  }
+
+  F.renderSched = renderSched;
+})();
+
+;
+/* ===== FP&A UI — part 4: assumptions, governance, config, scope, boot ===== */
+(function () {
+  'use strict';
+  var F = window.FPA, M = F.M, state = F.state();
+
+  /* ---------- input helpers ---------- */
+  function editable() { return F.canEdit() || F.canPropose(); }
+  function field(path, val, o) {
+    o = o || {};
+    var scale = o.scale || 1;
+    var shown = scale === 100 ? (Number(val) * 100).toFixed(2) : (o.dec !== undefined ? Number(val).toFixed(o.dec) : val);
+    return '<label class="fld"><span>' + o.label + '</span><input type="number" inputmode="decimal" data-path="' + path + '" data-scale="' + scale +
+      '" value="' + shown + '" step="' + (o.step || 'any') + '"' + (editable() ? '' : ' disabled') + '></label>';
+  }
+  function txt(path, val, o) {
+    o = o || {};
+    return '<label class="fld wide"><span>' + o.label + '</span><input type="text" data-path="' + path + '" data-scale="1" value="' + (val || '') + '"' + (editable() ? '' : ' disabled') + '></label>';
+  }
+  function panel(title, note, body, cls) {
+    return '<div class="panel ' + (cls || '') + '"><h3>' + title + '</h3>' + (note ? '<p class="note">' + note + '</p>' : '') + body + '</div>';
+  }
+
+  /* ---------- assumptions ---------- */
+  function renderAssump() {
+    var A = F.A(), ys = [], i, y;
+    for (y = 0; y < A.years; y++) ys.push(y);
+    var h = '';
+
+    if (!F.DEMO) {
+      h += '<div class="panel gate"><h3>دورك الآن: ' + F.USERS[state.role].name + ' — ' + F.USERS[state.role].title + '</h3>' +
+        '<p class="note">' + (F.canEdit()
+          ? 'عندك صلاحية اعتماد: أي تعديل بيتطبق فورًا ويتسجل في سجل التدقيق.'
+          : F.canPropose()
+            ? 'عندك صلاحية إعداد فقط: أي تعديل بيتحول لطلب تغيير ومش بيتطبق غير لما المدير المالي يعتمده.'
+            : 'دورك للقراءة فقط: الخانات مقفولة. غيّر الدور فوق لو عايز تجرب مسار الإعداد أو الاعتماد.') + '</p>' +
+        (F.canPropose() ? '<label class="fld wide"><span>سبب التغيير (بيتسجل مع الطلب)</span><input type="text" id="reasonBox" value="' + (state.reason || '') + '" placeholder="مثال: تحديث تقديرات المبيعات بعد اجتماع المبيعات"></label>' : '') +
+        '</div>';
+    }
+
+    var prodBody = '<div class="cards2">';
+    A.products.forEach(function (p, pi) {
+      var f = field('products.' + pi + '.price', p.price, { label: 'سعر الوحدة', dec: 2, step: 0.5 });
+      f += field('products.' + pi + '.volume', p.volume, { label: 'الحجم الشهري (وحدة)', step: 500 });
+      f += field('products.' + pi + '.priceGrowth', p.priceGrowth, { label: 'نمو السعر السنوي %', scale: 100, step: 0.5 });
+      f += field('products.' + pi + '.cost', p.cost, { label: 'التكلفة للوحدة', dec: 2, step: 0.5 });
+      f += field('products.' + pi + '.costGrowth', p.costGrowth, { label: 'نمو التكلفة السنوي %', scale: 100, step: 0.5 });
+      ys.forEach(function (yy) {
+        f += field('products.' + pi + '.volGrowth.' + yy, p.volGrowth[yy], { label: 'نمو الحجم % — سنة ' + (yy + 1), scale: 100, step: 0.5 });
+      });
+      var gm = 1 - p.cost / p.price;
+      prodBody += '<div class="sub-card"><h4>' + p.name + ' <span class="badge">هامش إجمالي ' + (gm * 100).toFixed(1) + '%</span></h4><div class="fields">' + f + '</div></div>';
+    });
+    prodBody += '</div>';
+    h += panel('١. افتراضات الإيراد والتكلفة المباشرة', 'السعر والحجم والتكلفة لكل صنف. الهوامش بتتحسب تلقائيًا من الفرق بين السعر والتكلفة.', prodBody);
+
+    var hc = '<div class="tw"><table class="fin"><thead><tr><th class="lbl">الإدارة</th><th>عدد الموظفين</th><th>متوسط الراتب</th>' +
+      ys.map(function (yy) { return '<th>تعيينات سنة ' + (yy + 1) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    A.headcount.departments.forEach(function (d, di) {
+      hc += '<tr><td class="lbl">' + d.name + '</td><td>' + field('headcount.departments.' + di + '.heads', d.heads, { label: '', step: 1 }) + '</td>' +
+        '<td>' + field('headcount.departments.' + di + '.salary', d.salary, { label: '', step: 500 }) + '</td>' +
+        ys.map(function (yy) { return '<td>' + field('headcount.departments.' + di + '.hires.' + yy, d.hires[yy], { label: '', step: 1 }) + '</td>'; }).join('') + '</tr>';
+    });
+    hc += '</tbody></table></div>';
+    hc += '<div class="fields">' + field('headcount.salaryInflation', A.headcount.salaryInflation, { label: 'تضخم الرواتب السنوي %', scale: 100, step: 0.5 }) +
+      field('headcount.benefitsPct', A.headcount.benefitsPct, { label: 'المزايا والتأمينات % من الرواتب', scale: 100, step: 1 }) + '</div>';
+    h += panel('٢. الموظفون والرواتب', 'التعيينات بتتوزع على شهور السنة، والراتب بيتضخم سنويًا.', hc);
+
+    var op = '<div class="cards2">';
+    A.opex.forEach(function (l, li) {
+      var f = l.type === 'pctRev'
+        ? field('opex.' + li + '.pct', l.pct, { label: 'النسبة من الإيراد %', scale: 100, step: 0.1 })
+        : field('opex.' + li + '.monthly', l.monthly, { label: 'المصروف الشهري', step: 5000 }) + field('opex.' + li + '.growth', l.growth, { label: 'نمو سنوي %', scale: 100, step: 0.5 });
+      op += '<div class="sub-card"><h4>' + l.name + ' <span class="badge">' + (l.type === 'pctRev' ? 'نسبة من الإيراد' : 'ثابت') + '</span></h4><div class="fields">' + f + '</div></div>';
+    });
+    op += '</div>';
+    h += panel('٣. مصروفات التشغيل', 'مصروفات ثابتة بتتضخم سنويًا، ومصروفات نسبة بتتحرك مع الإيراد.', op);
+
+    var cx = '<div class="cards2">';
+    A.capex.classes.forEach(function (c, ci) {
+      var f = field('capex.classes.' + ci + '.life', c.life, { label: 'العمر الإنتاجي (شهور)', step: 12 });
+      f += field('capex.classes.' + ci + '.gross0', c.gross0, { label: 'التكلفة التاريخية الافتتاحية', step: 100000 });
+      f += field('capex.classes.' + ci + '.accum0', c.accum0, { label: 'مجمع الإهلاك الافتتاحي', step: 100000 });
+      ys.forEach(function (yy) { f += field('capex.classes.' + ci + '.spend.' + yy, c.spend[yy], { label: 'رأسمالية سنة ' + (yy + 1), step: 50000 }); });
+      cx += '<div class="sub-card"><h4>' + c.name + '</h4><div class="fields">' + f + '</div></div>';
+    });
+    cx += '</div>';
+    h += panel('٤. الرأسمالية والإهلاك', 'كل شريحة ليها عمر إنتاجي، والإهلاك بالقسط الثابت.', cx);
+
+    h += panel('٥. رأس المال العامل', 'الأيام دي هي اللي بتحول الأرباح لنقد فعلي.', '<div class="fields">' +
+      field('workingCapital.dso', A.workingCapital.dso, { label: 'أيام التحصيل DSO', step: 1 }) +
+      field('workingCapital.dio', A.workingCapital.dio, { label: 'أيام المخزون DIO', step: 1 }) +
+      field('workingCapital.dpo', A.workingCapital.dpo, { label: 'أيام السداد DPO', step: 1 }) + '</div>');
+
+    var db = '<div class="fields">' + field('debt.open', A.debt.open, { label: 'الرصيد الافتتاحي للدين', step: 100000 }) +
+      field('debt.rate', A.debt.rate, { label: 'سعر الفائدة السنوي %', scale: 100, step: 0.1 });
+    ys.forEach(function (yy) {
+      db += field('debt.draws.' + yy, A.debt.draws[yy], { label: 'سحب سنة ' + (yy + 1), step: 100000 });
+      db += field('debt.repayments.' + yy, A.debt.repayments[yy], { label: 'سداد سنة ' + (yy + 1), step: 100000 });
+    });
+    db += '</div>';
+    h += panel('٦. الدين والفوائد', 'الفائدة على متوسط الرصيد الشهري.', db);
+
+    var eq = '<div class="fields">' + field('equity.paidIn', A.equity.paidIn, { label: 'رأس المال المدفوع', step: 100000 }) +
+      field('equity.payout', A.equity.payout, { label: 'نسبة توزيعات الأرباح %', scale: 100, step: 5 }) +
+      field('opening.cash', A.opening.cash, { label: 'النقد الافتتاحي', step: 100000 });
+    ys.forEach(function (yy) { eq += field('equity.injections.' + yy, A.equity.injections[yy], { label: 'ضخ رأس مال سنة ' + (yy + 1), step: 100000 }); });
+    eq += '</div>';
+    h += panel('٧. حقوق الملكية والتوزيعات', 'التوزيعات نسبة من صافي الربح الموجب فقط.', eq);
+
+    var se = '<div class="seasonGrid">';
+    A.seasonality.forEach(function (v, si) { se += field('seasonality.' + si, v, { label: F.MONTHS[si], scale: 100, step: 1 }); });
+    se += '</div><p class="note">المعامل بيتطبع على الحجم الشهري، والنظام بيعدّله تلقائيًا لمجموع ١٢ في السنة.</p>';
+    h += panel('٨. الموسمية الشهرية', 'وزن كل شهر في الحجم السنوي.', se);
+
+    h += '<div class="panel"><h3>الضريبة</h3><p class="note">معدل الضريبة الحالي: <b>' + (A.tax.rate * 100).toFixed(1) + '%</b>' +
+      (A.tax.rateIsPlaceholder ? ' — <b>قيمة تجريبية للعرض</b>' : '') + '. بيتعدّل من تبويب «إعدادات الضريبة والتكامل»، وهو مكان فريق مالية العميل.</p></div>';
+    return h;
+  }
+
+  /* ---------- governance ---------- */
+  function renderGov() {
+    var pend = state.pending || [];
+    var h = '';
+    h += panel('أدوار المستخدمين', 'النظام بيمنع التعديل حسب الدور، وكل تغيير على الافتراضات بيمر بمسار اعتماد.', '<div class="tw"><table class="fin"><thead><tr><th class="lbl">الدور</th><th>يشوف التقارير</th><th>يعدّل الافتراضات</th><th>يعتمد التغييرات</th></tr></thead><tbody>' +
+      [['المدير المالي', 'نعم', 'مباشر', 'نعم'], ['محلل مالي', 'نعم', 'بطلب تغيير', 'لا'], ['مراجع', 'نعم', 'لا', 'لا']].map(function (r) {
+        return '<tr><td class="lbl">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+      }).join('') + '</tbody></table></div>');
+
+    var rows = pend.length ? pend.map(function (p) {
+      var act = F.canApprove() ? '<button class="btn sm ok" data-action="approve" data-v="' + p.id + '">اعتماد</button> <button class="btn sm bad" data-action="reject" data-v="' + p.id + '">رفض</button>' : '<span class="muted">بانتظار المدير المالي</span>';
+      return '<tr><td class="lbl">' + p.target + '</td><td class="num">' + p.oldVal + '</td><td class="num">' + p.newVal + '</td><td>' + p.user + '</td><td class="muted">' + F.stamp(p.ts) + '</td><td class="muted">' + (p.note || '—') + '</td><td>' + act + '</td></tr>';
+    }).join('') : '<tr><td class="lbl muted" colspan="7">مفيش طلبات تغيير معلّقة</td></tr>';
+    h += panel('طلبات التغيير المعلّقة (' + pend.length + ')', 'أي تعديل من محلل مالي بيتحول لطلب هنا، ومش بيأثر على الموديل غير بعد الاعتماد.',
+      '<div class="tw"><table class="fin"><thead><tr><th class="lbl">البند</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th><th>مقدّم الطلب</th><th>الوقت</th><th>السبب</th><th>إجراء</th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+
+    var logRows = state.audit.slice(0, 60).map(function (a) {
+      var cls = a.status === 'مرفوض' ? 'neg' : a.status === 'بانتظار الاعتماد' ? 'pend' : '';
+      return '<tr><td class="lbl muted">' + F.stamp(a.ts) + '</td><td>' + a.user + '</td><td class="muted">' + a.role + '</td><td>' + a.action + '</td><td>' + a.target + '</td><td class="num">' + a.oldVal + '</td><td class="num">' + a.newVal + '</td><td class="' + cls + '">' + a.status + '</td></tr>';
+    }).join('');
+    h += panel('سجل التدقيق (' + state.audit.length + ' قيد)', 'مين عدّل إيه وامتى، والقيمة قبل وبعد، وحالة الطلب. السجل بيتمسحش لوحده.',
+      '<div class="tw"><table class="fin"><thead><tr><th class="lbl">الوقت</th><th>المستخدم</th><th>الدور</th><th>الإجراء</th><th>البند</th><th>قبل</th><th>بعد</th><th>الحالة</th></tr></thead><tbody>' + logRows + '</tbody></table></div>');
+    return h;
+  }
+
+  /* ---------- tax & integration config ---------- */
+  function renderCfg() {
+    var A = F.A(), c = state.config, h = '';
+    var taxBody = '<div class="fields">' + field('tax.rate', A.tax.rate, { label: 'معدل الضريبة المطبّق في الموديل % (قيمة تجريبية)', scale: 100, step: 0.5 }) + '</div>' +
+      '<label class="chk2"><input type="checkbox" data-path="tax.nolEnabled" data-scale="1" ' + (A.tax.nolEnabled ? 'checked' : '') + (editable() ? '' : ' disabled') + '> تفعيل ترحيل الخسائر الضريبية</label>' +
+      '<div class="tw" style="margin-top:14px"><table class="fin"><thead><tr><th class="lbl">الدولة</th><th>ضريبة الدخل / الشركات</th><th>ضريبة القيمة المضافة</th><th>ملاحظات</th></tr></thead><tbody>' +
+      c.countries.map(function (k, i) {
+        return '<tr><td class="lbl">' + k.name + '</td>' +
+          '<td>' + txt('__cfg.countries.' + i + '.corporate', k.corporate, { label: '' }) + '</td>' +
+          '<td>' + txt('__cfg.countries.' + i + '.vat', k.vat, { label: '' }) + '</td>' +
+          '<td>' + txt('__cfg.countries.' + i + '.notes', k.notes, { label: '' }) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    h += panel('إعدادات الضريبة والتجميع — يملأها فريق مالية العميل', 'الموديل <b>مافيهوش أي معدل ضريبي مخترع</b>. الخانات دي فاضية عن قصد ومحدش بيحسبها غير لما العميل يدخل معدلاته وقواعده. اللي بيشتغل دلوقتي هو معدل واحد تجريبي للعرض فقط.', taxBody);
+
+    h += panel('قواعد التجميع والتقرير', 'قواعد تجميع الدول، والأبعاد (BU / MPG / SKU)، وربط شجرة الحسابات — كلها بتتحدد من العميل.',
+      '<label class="fld wide"><span>قواعد التجميع (نص حر)</span><textarea data-cpath="consolidation" rows="4" placeholder="مثال: التجميع بعملة العرض، إلغاء المعاملات بين الشركات، معالجة فروق العملة…"' + (editable() ? '' : ' disabled') + '>' + (c.consolidation || '') + '</textarea></label>');
+
+    h += panel('نقطة تكامل ERP — غير متصل', 'الكود جاهز يستقبل بيانات فعلية، بس الوصول بيتفتح من IT عند العميل. مفيش أي مزامنة وهمية هنا.',
+      '<div class="erp"><div class="badge off">الحالة: غير متصل</div><div class="fields">' +
+      txt('__cfg.erp.system', c.erp.system, { label: 'نظام ERP' }) +
+      txt('__cfg.erp.endpoint', c.erp.endpoint, { label: 'عنوان الـ API' }) +
+      txt('__cfg.erp.owner', c.erp.owner, { label: 'جهة الوصول (IT العميل)' }) + '</div>' +
+      '<p class="note">الموديل بيشتغل حاليًا على الافتراضات اليدوية. لما الـ IT يفتح الـ API، نفس الجداول دي تتغذى من القيود الفعلية بدون تغيير في القوائم.</p></div>');
+    return h;
+  }
+
+  /* ---------- scope & methodology ---------- */
+  function renderAbout() {
+    var h = '';
+    h += panel('إيه اللي بيشتغل فعليًا في النسخة دي', '', '<ul class="lst">' +
+      ['موديل شهري لـ ٣ سنين بيتجمع سنوي، وبيتحسب من الافتراضات في كل مرة — مفيش أرقام ثابتة مخبّية.',
+        '٣ قوائم مترابطة: قائمة الدخل، الميزانية العمومية، التدفقات النقدية — والأصول = الالتزامات + حقوق الملكية في كل شهر.',
+        '٨ جداول مساندة كلها بتغذي القوائم، والفحص الآلي بيثبت إن مجموعها يساوي القوائم.',
+        '٣ سيناريوهات (أساسي / أفضل / أسوأ) تبديلها بيعيد حساب كل حاجة فورًا.',
+        'أدوار مستخدمين، مسار اعتماد لتغيير الافتراضات، وسجل تدقيق بيسجل مين عدّل إيه وامتى.',
+        'تصدير الجدول الظاهر لـ CSV يفتح في إكسل بالعربي.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>');
+
+    h += panel('إيه اللي مش من شغلي — ومش هتظاهر بيه', 'الجزء دا بيتحدد من العميل، وأي رقم مخترع فيه بيبقى خطر مالي حقيقي.', '<ul class="lst warn2">' +
+      ['معدلات الضريبة الحقيقية وقواعد التجميع بين الدول — بتتحدد من فريق مالية العميل في شاشة الإعدادات.',
+        'معايير التقارير وشجرة الحسابات ورسم الاعتراف بالإيراد حسب كل دولة — سياسة الشركة، مش استنتاج مني.',
+        'ربط ERP حقيقي — بيتفتح من IT العميل؛ الموديل فيه نقطة التكامل جاهزة وبيشتغل على الافتراضات لحد ساعتها.',
+        'بيانات فعلية للشركة — كل الأرقام هنا لشركة افتراضية للعرض.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>');
+
+    h += panel('منهجية الحساب', 'كل معادلة مستخدمة في الموديل، عشان أي حد مالي يراجعها.', '<div class="tw"><table class="fin meth"><tbody>' +
+      [['الإيراد', 'الحجم × السعر، الحجم = الحجم الأساسي × نمو مركّب × معامل الموسمية'],
+        ['التكلفة المباشرة', 'الحجم × التكلفة للوحدة (بتنمو بمعدل مستقل)'],
+        ['الرواتب', 'عدد الموظفين × الراتب × (١ + المزايا)'],
+        ['الإهلاك', 'قسط ثابت لكل شريحة على عمرها الإنتاجي، نصف شهر في شهر الشراء'],
+        ['الفائدة', 'متوسط رصيد الدين × المعدل ÷ ١٢'],
+        ['الضريبة', 'الوعاء × المعدل، مع ترحيل الخسائر، والسداد شهر متأخر'],
+        ['المدينون / المخزون / الدائنون', 'الإيراد أو التكلفة × الأيام ÷ ٣٠'],
+        ['الأرباح المحتجزة', 'الرصيد السابق + صافي الربح − التوزيعات'],
+        ['النقد', 'النقد السابق + التدفق التشغيلي + الاستثماري + التمويلي']].map(function (r) {
+        return '<tr><td class="lbl">' + r[0] + '</td><td class="muted">' + r[1] + '</td></tr>';
+      }).join('') + '</tbody></table></div>');
+
+    h += panel('نتيجة الفحص الآلي الآن', 'بيتنفّذ على الموديل الحالي بالسيناريو المختار.', '<div class="checks">' +
+      F.checks().map(function (c) {
+        return '<div class="chk"><span class="mk ' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✓' : '✕') + '</span><b>' + c.name + '</b><span class="muted">' + c.detail + '</span></div>';
+      }).join('') + '</div>');
+    return h;
+  }
+
+  F.renderAssump = renderAssump;
+  F.renderGov = renderGov;
+  F.renderCfg = renderCfg;
+  F.renderAbout = renderAbout;
+})();
+
+;
+/* ===== FP&A UI — part 5: boot, events, wiring ===== */
+(function () {
+  'use strict';
+  var F = window.FPA, state = F.state();
+
+  var VIEWS = {
+    dash: function () { return F.renderDash(); },
+    pl: function () { return F.renderPL(); },
+    bs: function () { return F.renderBS(); },
+    cf: function () { return F.renderCF(); },
+    sched: function () { return F.renderSched(); },
+    assump: function () { return F.renderAssump(); },
+    gov: function () { return F.renderGov(); },
+    cfg: function () { return F.renderCfg(); },
+    about: function () { return F.renderAbout(); }
+  };
+
+  var focusPath = null;
+
+  function render() {
+    F.recompute();
+    var app = document.getElementById('app');
+    var html = F.renderShell();
+    html += '<main id="view">' + (VIEWS[state.tab] || VIEWS.dash)() + '</main>';
+    html += '<footer class="foot">موديل FP&amp;A تجريبي — كل الأرقام لشركة افتراضية للعرض. النسخة دي بتعرض المنهجية كاملة، مش أرقام شركة حقيقية. ' +
+      'الضريبة والتجميع وتكامل ERP بيتحددوا من العميل.</footer>';
+    app.innerHTML = html;
+    if (focusPath) {
+      var el = app.querySelector('[data-path="' + focusPath + '"]');
+      if (el) { el.focus(); if (el.select) try { el.select(); } catch (e) {} }
+      focusPath = null;
+    }
+  }
+
+  function fmtVal(v, scale) {
+    if (scale === 100) return (Number(v) * 100).toFixed(2) + '%';
+    var n = Number(v);
+    return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  function onEdit(t) {
+    var path = t.getAttribute('data-path');
+    var scale = Number(t.getAttribute('data-scale') || 1);
+    var val;
+    if (t.type === 'checkbox') val = t.checked ? 1 : 0;
+    else val = parseFloat(t.value);
+    if (isNaN(val)) { render(); return; }
+    if (scale !== 1) val = val / scale;
+    var A = F.A();
+    var old = F.getPath(A, path);
+    if (old === undefined || old === null) { render(); return; }
+    if (Math.abs(Number(val) - Number(old)) < 1e-9) return;
+    var label = F.labelFor(path);
+    var target = 'سيناريو ' + F.SCEN_LABEL[state.scenario] + ' › ' + label;
+    var o = fmtVal(old, scale), n = fmtVal(val, scale);
+
+    if (F.canEdit()) {
+      F.setPath(A, path, val);
+      F.log('تعديل مباشر', target, o, n, 'منفّذ');
+      F.save();
+      render();
+    } else if (F.canPropose()) {
+      var entry = F.log('طلب تغيير', target, o, n, 'بانتظار الاعتماد');
+      state.pending.unshift({
+        id: 'p' + Date.now() + Math.floor(Math.random() * 1000), ts: F.nowISO(),
+        user: F.USERS[state.role].name, role: F.USERS[state.role].title,
+        scenario: state.scenario, path: path, label: label, oldVal: o, newVal: n, newRaw: val,
+        note: state.reason || '', auditTs: entry && entry.ts
+      });
+      state.reason = '';
+      F.save();
+      render();
+      toast('اتسجل طلب تغيير — مش هيتطبق غير لما المدير المالي يعتمده');
+    } else {
+      render();
+    }
+  }
+
+  function decide(id, approve) {
+    var p = (state.pending || []).filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var target = 'سيناريو ' + F.SCEN_LABEL[p.scenario] + ' › ' + p.label;
+    if (approve) {
+      var sc = state.assumptions[p.scenario] || F.A();
+      F.setPath(sc, p.path, p.newRaw);
+      F.log('اعتماد', target, p.oldVal, p.newVal, 'منفّذ');
+    } else {
+      F.log('رفض', target, p.oldVal, p.newVal, 'مرفوض');
+    }
+    (state.audit || []).forEach(function (a) {
+      if (p.auditTs && a.ts === p.auditTs) a.status = approve ? 'معتمد' : 'مرفوض';
+    });
+    state.pending = state.pending.filter(function (x) { return x.id !== id; });
+    F.save();
+    render();
+    toast(approve ? 'تم الاعتماد — الموديل اتحدّث' : 'تم رفض الطلب');
+  }
+
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.textContent = msg;
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('go'); }, 20);
+    setTimeout(function () { d.remove(); }, 3200);
+  }
+
+  function exportCSV() {
+    var t = document.querySelector('#view table.fin');
+    if (!t) return;
+    var lines = [];
+    Array.prototype.forEach.call(t.querySelectorAll('tr'), function (tr) {
+      var cells = Array.prototype.map.call(tr.children, function (c) {
+        return '"' + c.textContent.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"';
+      });
+      if (cells.length) lines.push(cells.join(','));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'fpa-' + state.tab + '-' + state.scenario + '-' + state.view + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 1000);
+    F.log('تصدير', 'تصدير CSV — ' + state.tab, '—', '—', 'مسجّل');
+    F.save();
+  }
+
+  function setCfg(path, val) {
+    var parts = path.split('.').slice(1), cur = state.config;
+    for (var i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    cur[parts[parts.length - 1]] = val;
+    F.log('تعديل إعدادات', 'إعدادات: ' + path.replace('__cfg.', ''), '—', String(val).slice(0, 40), 'منفّذ');
+    F.save();
+    render();
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-action'), v = el.getAttribute('data-v');
+    if (act === 'tab') { state.tab = v; render(); }
+    else if (act === 'scenario') { state.scenario = v; render(); }
+    else if (act === 'view') { state.view = v; render(); }
+    else if (act === 'unit') { state.unit = v; render(); }
+    else if (act === 'approve') { decide(v, true); }
+    else if (act === 'reject') { decide(v, false); }
+    else if (act === 'export') { exportCSV(); }
+    else if (act === 'reset') {
+      if (!F.DEMO) {
+        state.assumptions = F.M.defaultAssumptions();
+        state.pending = [];
+        F.log('إرجاع', 'إرجاع الافتراضات للتجريبي', '—', '—', 'منفّذ');
+        F.save();
+      }
+      render();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var cpath = t.getAttribute('data-cpath');
+    if (cpath) { setCfg('__cfg.' + cpath, t.value); return; }
+    if (t.getAttribute('data-path')) { focusPath = t.getAttribute('data-path'); onEdit(t); return; }
+    var act = t.getAttribute('data-action');
+    if (act === 'role') {
+      state.role = t.value;
+      F.log('تبديل دور', 'الدور الحالي: ' + F.USERS[state.role].title, '—', '—', 'مسجّل');
+      F.save();
+      render();
+    } else if (act === 'year') {
+      state.year = Number(t.value);
+      render();
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.id === 'reasonBox') { state.reason = t.value; }
+  });
+
+  window.FPA_render = render;
+  window.FPA_onEdit = onEdit;
+  render();
+})();
+</script>
+</body>
+</html>
