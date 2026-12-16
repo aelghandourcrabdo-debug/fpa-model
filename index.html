@@ -628,7 +628,7 @@ table.fin.meth td{padding:8px}
     var x = v / unitDiv();
     var d = dec === undefined ? 0 : dec;
     var s = x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-    return s;
+    return s.replace(/^-0(\.0+)?$/, '0$1');
   }
   function fmtPct(v) {
     if (v === null || v === undefined || !isFinite(v)) return '—';
@@ -892,8 +892,47 @@ table.fin.meth td{padding:8px}
     v.push(isStock ? v[v.length - 1] : v.reduce(function (a, b) { return a + b; }, 0));
     return v;
   }
+  function first(fn) {
+    var model = F.model();
+    if (state.view === 'annual') return model.annual.map(function (a, yi) { var ms = model.months.slice(yi * 12, yi * 12 + 12); return fn(ms[0], ms); });
+    var ms = model.months.filter(function (r) { return r.year === state.year; });
+    var v = ms.map(function (r) { return fn(r, ms); });
+    v.push(v[0]);
+    return v;
+  }
+  function avg(fn) {
+    var model = F.model();
+    if (state.view === 'annual') {
+      return model.annual.map(function (a, yi) {
+        var ms = model.months.slice(yi * 12, yi * 12 + 12);
+        return ms.reduce(function (s, r) { return s + fn(r, ms); }, 0) / ms.length;
+      });
+    }
+    var ms = model.months.filter(function (r) { return r.year === state.year; });
+    var v = ms.map(function (r) { return fn(r, ms); });
+    v.push(v[v.length - 1]);
+    return v;
+  }
+  function constP(fn) { return avg(fn); }
+  function ratio(numFn, denFn) {
+    var model = F.model();
+    if (state.view === 'annual') {
+      return model.annual.map(function (a, yi) {
+        var ms = model.months.slice(yi * 12, yi * 12 + 12);
+        var n = ms.reduce(function (s, r) { return s + numFn(r, ms); }, 0);
+        var d = ms.reduce(function (s, r) { return s + denFn(r, ms); }, 0);
+        return d ? (n / d * 100).toFixed(1) + '%' : '—';
+      });
+    }
+    var ms2 = model.months.filter(function (r) { return r.year === state.year; });
+    var v = ms2.map(function (r) { var d = denFn(r, ms2); return d ? (numFn(r, ms2) / d * 100).toFixed(1) + '%' : '—'; });
+    var n2 = ms2.reduce(function (s, r) { return s + numFn(r, ms2); }, 0);
+    var d2 = ms2.reduce(function (s, r) { return s + denFn(r, ms2); }, 0);
+    v.push(d2 ? (n2 / d2 * 100).toFixed(1) + '%' : '—');
+    return v;
+  }
   function pctRow(label, numFn, denFn, clsName) {
-    return { label: label, cls: clsName || 'pct', vals: s2(function (r) { var d = denFn(r); return d ? numFn(r) / d * 100 : 0; }).map(function (x) { return x.toFixed(1) + '%'; }) };
+    return { label: label, cls: clsName || 'pct', vals: ratio(numFn, denFn) };
   }
 
   /* ---------------- dashboard ---------------- */
@@ -1067,7 +1106,7 @@ table.fin.meth td{padding:8px}
     rows.push({ label: 'توزيعات أرباح', cls: 'sub', vals: s2(function (r) { return -r.dividends; }) });
     rows.push({ label: 'صافي التدفق من التمويل', cls: 'tot strong', vals: s2(function (r) { return r.cff; }) });
     rows.push({ label: 'صافي التغير في النقد', cls: 'tot', vals: s2(function (r) { return r.netCashChange; }) });
-    rows.push({ label: 'النقد أول الفترة', vals: s2(function (r) { return r.openCash; }, true) });
+    rows.push({ label: 'النقد أول الفترة', vals: first(function (r) { return r.openCash; }) });
     rows.push({ label: 'النقد آخر الفترة', cls: 'tot strong', vals: s2(function (r) { return r.closeCash; }, true) });
     rows.push({ label: 'فرق مع الميزانية (لازم يكون صفر)', cls: 'chk', vals: s2(function (r) { return r.closeCash - r.closeCash; }, true) });
 
@@ -1076,7 +1115,7 @@ table.fin.meth td{padding:8px}
       F.table({ stub: 'البند', rows: rows }) + '</div>';
   }
 
-  F.s2 = s2;
+  F.s2 = s2; F.first = first; F.avg = avg; F.constP = constP; F.ratio = ratio;
   F.renderDash = renderDash;
   F.renderPL = renderPL;
   F.renderBS = renderBS;
@@ -1092,108 +1131,115 @@ table.fin.meth td{padding:8px}
   function panel(title, note, rows) {
     return '<div class="panel"><h3>' + title + '</h3>' + (note ? '<p class="note">' + note + '</p>' : '') + F.table({ stub: 'البند', rows: rows }) + '</div>';
   }
-  function n0(fn, isStock) { return F.s2(fn, isStock).map(function (v) { return F.fmtN(v, 0); }); }
-  function money(fn, isStock) { return F.s2(fn, isStock); }
-  function pct(fn) { return F.s2(fn).map(function (v) { return (v * 100).toFixed(1) + '%'; }); }
+  /* flows sum, stocks take period end, drivers average, ratios divide sums */
+  function sum(fn) { return F.s2(fn); }
+  function stock(fn) { return F.s2(fn, true); }
+  function avg(fn) { return F.avg(fn); }
+  function first(fn) { return F.first(fn); }
+  function ratio(n, d) { return F.ratio(n, d); }
+  function units(fn) { return sum(fn).map(function (v) { return F.fmtN(v, 0); }); }
+  function num1(fn) { return avg(fn).map(function (v) { return F.fmtN(v, 2); }); }
+  function days(fn) { return avg(fn).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }); }
+  function pctOf(fn) { return avg(fn).map(function (v) { return (v * 100).toFixed(1) + '%'; }); }
 
   function renderSched() {
-    var A = F.A(), model = F.model(), h = '';
+    var A = F.A(), h = '';
     h += '<div class="panel intro"><h3>الجداول المساندة الثمانية</h3>' +
-      '<p class="note">كل جدول بيتبني من افتراضات في تبويب «الافتراضات»، وكل رقم فيه بيدخل القوائم التلاتة. غيّر افتراض وشوف الأثر في كل حاجة.</p></div>';
+      '<p class="note">كل جدول بيتبني من افتراضات في تبويب «الافتراضات»، وكل رقم فيه بيدخل القوائم التلاتة. غيّر افتراض وشوف الأثر في كل حاجة. في العرض السنوي بنود التدفق بتتجمع، والأرصدة بتتاخد آخر السنة، والمعدلات متوسط الفترة.</p></div>';
 
     /* 1. revenue */
     var rows = [];
     A.products.forEach(function (p, i) {
-      rows.push({ label: p.name + ' — الحجم (وحدة)', cls: 'sub', vals: n0(function (r) { return r.products[i].volume; }) });
-      rows.push({ label: p.name + ' — سعر الوحدة', cls: 'sub', vals: F.s2(function (r) { return r.products[i].price; }).map(function (v) { return F.fmtN(v, 2); }) });
-      rows.push({ label: p.name + ' — الإيراد', cls: 'sub', vals: money(function (r) { return r.products[i].revenue; }) });
+      rows.push({ label: p.name + ' — الحجم (وحدة)', cls: 'sub', vals: units(function (r) { return r.products[i].volume; }) });
+      rows.push({ label: p.name + ' — متوسط سعر الوحدة', cls: 'sub', vals: num1(function (r) { return r.products[i].price; }) });
+      rows.push({ label: p.name + ' — الإيراد', cls: 'sub', vals: sum(function (r) { return r.products[i].revenue; }) });
     });
-    rows.push({ label: 'إجمالي الإيراد', cls: 'tot strong', vals: money(function (r) { return r.revenue; }) });
-    h += panel('١. جدول الإيرادات', 'الإيراد = الحجم × السعر، والحجم بيتحرك بنمو سنوي + معامل موسمية شهري. السعر بيفضل ثابت جوه السنة وبيزيد سنويًا بنسبة النمو.', rows);
+    rows.push({ label: 'إجمالي الإيراد', cls: 'tot strong', vals: sum(function (r) { return r.revenue; }) });
+    h += panel('١. جدول الإيرادات', 'الإيراد = الحجم × السعر، والحجم بيتحرك بنمو سنوي + معامل موسمية شهري.', rows);
 
     /* 2. direct cost */
     var r2 = [];
     A.products.forEach(function (p, i) {
-      r2.push({ label: p.name + ' — تكلفة الوحدة', cls: 'sub', vals: F.s2(function (r) { return r.products[i].unitCost; }).map(function (v) { return F.fmtN(v, 2); }) });
-      r2.push({ label: p.name + ' — إجمالي التكلفة', cls: 'sub', vals: money(function (r) { return r.products[i].cogs; }) });
-      r2.push({ label: p.name + ' — هامش إجمالي %', cls: 'sub', vals: F.s2(function (r) { var x = r.products[i]; return x.revenue ? x.grossProfit / x.revenue : 0; }).map(function (v) { return (v * 100).toFixed(1) + '%'; }) });
+      r2.push({ label: p.name + ' — تكلفة الوحدة', cls: 'sub', vals: num1(function (r) { return r.products[i].unitCost; }) });
+      r2.push({ label: p.name + ' — إجمالي التكلفة', cls: 'sub', vals: sum(function (r) { return r.products[i].cogs; }) });
+      r2.push({ label: p.name + ' — هامش إجمالي %', cls: 'sub', vals: ratio(function (r) { return r.products[i].grossProfit; }, function (r) { return r.products[i].revenue; }) });
     });
-    r2.push({ label: 'إجمالي التكلفة المباشرة', cls: 'tot', vals: money(function (r) { return r.cogs; }) });
-    r2.push({ label: 'إجمالي الربح', cls: 'tot strong', vals: money(function (r) { return r.grossProfit; }) });
-    r2.push({ label: 'هامش إجمالي الربح', cls: 'pct', vals: pct(function (r) { return r.revenue ? r.grossProfit / r.revenue : 0; }) });
+    r2.push({ label: 'إجمالي التكلفة المباشرة', cls: 'tot', vals: sum(function (r) { return r.cogs; }) });
+    r2.push({ label: 'إجمالي الربح', cls: 'tot strong', vals: sum(function (r) { return r.grossProfit; }) });
+    r2.push({ label: 'هامش إجمالي الربح', cls: 'pct', vals: ratio(function (r) { return r.grossProfit; }, function (r) { return r.revenue; }) });
     h += panel('٢. جدول التكلفة المباشرة', 'التكلفة للوحدة بتزيد بمعدل نمو سنوي مستقل عن السعر — فالهامش بيتحرك لو التكلفة سبقت السعر.', r2);
 
     /* 3. headcount & opex */
     var r3 = [];
     A.headcount.departments.forEach(function (d, i) {
-      r3.push({ label: d.name + ' — عدد الموظفين', cls: 'sub', vals: n0(function (r) { return r.departments[i].heads; }) });
-      r3.push({ label: d.name + ' — الرواتب والمزايا', cls: 'sub', vals: money(function (r) { return r.departments[i].cost; }) });
+      r3.push({ label: d.name + ' — عدد الموظفين', cls: 'sub', vals: avg(function (r) { return r.departments[i].heads; }).map(function (v) { return F.fmtN(v, 0); }) });
+      r3.push({ label: d.name + ' — الرواتب والمزايا', cls: 'sub', vals: sum(function (r) { return r.departments[i].cost; }) });
     });
-    r3.push({ label: 'إجمالي عدد الموظفين (متوسط الفترة)', cls: 'tot', vals: n0(function (r) { return r.heads; }) });
-    r3.push({ label: 'إجمالي الرواتب والمزايا', cls: 'tot strong', vals: money(function (r) { return r.payroll; }) });
+    r3.push({ label: 'إجمالي عدد الموظفين (متوسط الفترة)', cls: 'tot', vals: avg(function (r) { return r.heads; }).map(function (v) { return F.fmtN(v, 0); }) });
+    r3.push({ label: 'إجمالي الرواتب والمزايا', cls: 'tot strong', vals: sum(function (r) { return r.payroll; }) });
     r3.push({ kind: 'section', label: 'مصروفات تشغيل أخرى' });
     A.opex.forEach(function (l, i) {
-      r3.push({ label: l.name + (l.type === 'pctRev' ? ' (' + (l.pct * 100).toFixed(1) + '% من الإيراد)' : ' (ثابت)'), cls: 'sub', vals: money(function (r) { return r.opexLines[i].amount; }) });
+      r3.push({ label: l.name + (l.type === 'pctRev' ? ' (' + (l.pct * 100).toFixed(1) + '% من الإيراد)' : ' (ثابت)'), cls: 'sub', vals: sum(function (r) { return r.opexLines[i].amount; }) });
     });
-    r3.push({ label: 'إجمالي مصروفات التشغيل', cls: 'tot strong', vals: money(function (r) { return r.opexTotal; }) });
+    r3.push({ label: 'إجمالي مصروفات التشغيل', cls: 'tot strong', vals: sum(function (r) { return r.opexTotal; }) });
     h += panel('٣. جدول المصروفات والموظفين', 'التعيينات بتتوزع على شهور السنة، والراتب بيتضخم سنويًا، والمزايا نسبة من الرواتب. المصروفات الثابتة بتتضخم، ومصروفات النسبة بتتحرك مع الإيراد.', r3);
 
     /* 4. capex & depreciation */
     var r4 = [];
     A.capex.classes.forEach(function (c, i) {
-      r4.push({ label: c.name + ' — رأسمالية السنة', cls: 'sub', vals: money(function (r) { return r.assets[i].capex; }) });
-      r4.push({ label: c.name + ' — الإهلاك', cls: 'sub', vals: money(function (r) { return -r.assets[i].depreciation; }) });
-      r4.push({ label: c.name + ' — صافي القيمة الدفترية', cls: 'sub', vals: money(function (r) { return r.assets[i].nbv; }, true) });
+      r4.push({ label: c.name + ' — رأسمالية السنة', cls: 'sub', vals: sum(function (r) { return r.assets[i].capex; }) });
+      r4.push({ label: c.name + ' — الإهلاك', cls: 'sub', vals: sum(function (r) { return -r.assets[i].depreciation; }) });
+      r4.push({ label: c.name + ' — صافي القيمة الدفترية', cls: 'sub', vals: stock(function (r) { return r.assets[i].nbv; }) });
     });
-    r4.push({ label: 'إجمالي الرأسمالية', cls: 'tot', vals: money(function (r) { return r.capex; }) });
-    r4.push({ label: 'إجمالي الإهلاك', cls: 'tot', vals: money(function (r) { return -r.depreciation; }) });
-    r4.push({ label: 'إجمالي التكلفة التاريخية', cls: 'tot', vals: money(function (r) { return r.grossPPE; }, true) });
-    r4.push({ label: 'مجمع الإهلاك', cls: 'tot', vals: money(function (r) { return -r.accumDep; }, true) });
-    r4.push({ label: 'صافي الأصول الثابتة', cls: 'tot strong', vals: money(function (r) { return r.nbv; }, true) });
+    r4.push({ label: 'إجمالي الرأسمالية', cls: 'tot', vals: sum(function (r) { return r.capex; }) });
+    r4.push({ label: 'إجمالي الإهلاك', cls: 'tot', vals: sum(function (r) { return -r.depreciation; }) });
+    r4.push({ label: 'إجمالي التكلفة التاريخية', cls: 'tot', vals: stock(function (r) { return r.grossPPE; }) });
+    r4.push({ label: 'مجمع الإهلاك', cls: 'tot', vals: stock(function (r) { return -r.accumDep; }) });
+    r4.push({ label: 'صافي الأصول الثابتة', cls: 'tot strong', vals: stock(function (r) { return r.nbv; }) });
     h += panel('٤. جدول الرأسمالية والإهلاك', 'إهلاك بالقسط الثابت لكل شريحة رأسمالية على حدة (بالعمر الإنتاجي)، مع نصف شهر في شهر الشراء. مجمع الإهلاك عمره ما يتعدى التكلفة التاريخية.', r4);
 
     /* 5. working capital */
     var r5 = [];
-    r5.push({ label: 'أيام التحصيل (DSO)', cls: 'pct', vals: F.s2(function () { return A.workingCapital.dso; }).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }) });
-    r5.push({ label: 'أيام المخزون (DIO)', cls: 'pct', vals: F.s2(function () { return A.workingCapital.dio; }).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }) });
-    r5.push({ label: 'أيام السداد (DPO)', cls: 'pct', vals: F.s2(function () { return A.workingCapital.dpo; }).map(function (v) { return F.fmtN(v, 0) + ' يوم'; }) });
-    r5.push({ label: 'المدينون', vals: money(function (r) { return r.ar; }, true) });
-    r5.push({ label: 'المخزون', vals: money(function (r) { return r.inv; }, true) });
-    r5.push({ label: 'الدائنون', vals: money(function (r) { return -r.ap; }, true) });
-    r5.push({ label: 'صافي رأس المال العامل', cls: 'tot strong', vals: money(function (r) { return r.nwc; }, true) });
-    r5.push({ label: 'التغير في رأس المال العامل (أثر نقدي)', cls: 'tot', vals: money(function (r) { return -r.deltaNWC; }) });
+    r5.push({ label: 'أيام التحصيل (DSO)', cls: 'pct', vals: days(function () { return A.workingCapital.dso; }) });
+    r5.push({ label: 'أيام المخزون (DIO)', cls: 'pct', vals: days(function () { return A.workingCapital.dio; }) });
+    r5.push({ label: 'أيام السداد (DPO)', cls: 'pct', vals: days(function () { return A.workingCapital.dpo; }) });
+    r5.push({ label: 'المدينون', vals: stock(function (r) { return r.ar; }) });
+    r5.push({ label: 'المخزون', vals: stock(function (r) { return r.inv; }) });
+    r5.push({ label: 'الدائنون', vals: stock(function (r) { return -r.ap; }) });
+    r5.push({ label: 'صافي رأس المال العامل', cls: 'tot strong', vals: stock(function (r) { return r.nwc; }) });
+    r5.push({ label: 'التغير في رأس المال العامل (أثر نقدي)', cls: 'tot', vals: sum(function (r) { return -r.deltaNWC; }) });
     h += panel('٥. جدول رأس المال العامل', 'المدينون = الإيراد × DSO ÷ 30، المخزون = التكلفة × DIO ÷ 30، الدائنون = التكلفة × DPO ÷ 30. الزيادة في رأس المال العامل بتاكل نقد.', r5);
 
     /* 6. debt */
     var r6 = [];
-    r6.push({ label: 'الرصيد الافتتاحي', vals: money(function (r) { return r.debt.open; }, true) });
-    r6.push({ label: 'سحب', cls: 'sub', vals: money(function (r) { return r.debt.draw; }) });
-    r6.push({ label: 'سداد', cls: 'sub', vals: money(function (r) { return -r.debt.repay; }) });
-    r6.push({ label: 'الرصيد الختامي', cls: 'tot strong', vals: money(function (r) { return r.debt.close; }, true) });
-    r6.push({ label: 'متوسط الرصيد', vals: money(function (r) { return (r.debt.open + r.debt.close) / 2; }, true) });
-    r6.push({ label: 'الفائدة (المتوسط × المعدل ÷ 12)', cls: 'tot', vals: money(function (r) { return -r.interest; }) });
+    r6.push({ label: 'الرصيد الافتتاحي', vals: first(function (r) { return r.debt.open; }) });
+    r6.push({ label: 'سحب', cls: 'sub', vals: sum(function (r) { return r.debt.draw; }) });
+    r6.push({ label: 'سداد', cls: 'sub', vals: sum(function (r) { return -r.debt.repay; }) });
+    r6.push({ label: 'الرصيد الختامي', cls: 'tot strong', vals: stock(function (r) { return r.debt.close; }) });
+    r6.push({ label: 'متوسط الرصيد', vals: avg(function (r) { return (r.debt.open + r.debt.close) / 2; }) });
+    r6.push({ label: 'الفائدة (المتوسط × المعدل ÷ 12)', cls: 'tot', vals: sum(function (r) { return -r.interest; }) });
     h += panel('٦. جدول الدين والفوائد', 'الفائدة بتتحسب على متوسط الرصيد، والسداد بيتوقف لو الرصيد خلص — فالرصيد ما ينزلش تحت الصفر.', r6);
 
     /* 7. tax */
     var r7 = [];
-    r7.push({ label: 'الربح قبل الضريبة', vals: money(function (r) { return r.ebt; }) });
-    r7.push({ label: 'استخدام خسائر مرحّلة', cls: 'sub', vals: money(function (r) { return -(r.ebt - r.taxableAmount); }) });
-    r7.push({ label: 'الوعاء الضريبي', cls: 'sub', vals: money(function (r) { return r.taxableAmount; }) });
-    r7.push({ label: 'معدل الضريبة المطبّق', cls: 'pct', vals: F.s2(function () { return A.tax.rate; }).map(function (v) { return (v * 100).toFixed(1) + '%'; }) });
-    r7.push({ label: 'مصروف الضريبة', cls: 'tot strong', vals: money(function (r) { return r.tax; }) });
-    r7.push({ label: 'المسدد نقدًا (شهر متأخر)', cls: 'sub', vals: money(function (r) { return r.taxPaid; }) });
-    r7.push({ label: 'الرصيد المستحق آخر الفترة', cls: 'tot', vals: money(function (r) { return r.taxPayable; }, true) });
-    r7.push({ label: 'رصيد الخسائر المرحّلة', cls: 'sub', vals: money(function (r) { return r.nolBalance; }, true) });
+    r7.push({ label: 'الربح قبل الضريبة', vals: sum(function (r) { return r.ebt; }) });
+    r7.push({ label: 'استخدام خسائر مرحّلة', cls: 'sub', vals: sum(function (r) { return -(r.ebt - r.taxableAmount); }) });
+    r7.push({ label: 'الوعاء الضريبي', cls: 'sub', vals: sum(function (r) { return r.taxableAmount; }) });
+    r7.push({ label: 'معدل الضريبة المطبّق', cls: 'pct', vals: pctOf(function () { return A.tax.rate; }) });
+    r7.push({ label: 'مصروف الضريبة', cls: 'tot strong', vals: sum(function (r) { return r.tax; }) });
+    r7.push({ label: 'المسدد نقدًا (شهر متأخر)', cls: 'sub', vals: sum(function (r) { return r.taxPaid; }) });
+    r7.push({ label: 'الرصيد المستحق آخر الفترة', cls: 'tot', vals: stock(function (r) { return r.taxPayable; }) });
+    r7.push({ label: 'رصيد الخسائر المرحّلة', cls: 'sub', vals: stock(function (r) { return r.nolBalance; }) });
     h += panel('٧. جدول الضريبة', 'المعدل هنا <b>قيمة تجريبية للعرض</b> — فريق مالية العميل هو اللي يدخل معدلات كل دولة وقواعد التجميع. الموديل فيه ترحيل خسائر وضريبة بتتسدد الشهر اللي بعده.', r7);
 
     /* 8. equity */
     var r8 = [];
-    r8.push({ label: 'رأس المال المدفوع', vals: money(function (r) { return r.paidIn; }, true) });
-    r8.push({ label: 'الأرباح المحتجزة أول الفترة', cls: 'sub', vals: F.s2(function (r, ms) { return r.retained - r.netIncome + r.dividends; }, true) });
-    r8.push({ label: 'صافي الربح', cls: 'sub', vals: money(function (r) { return r.netIncome; }) });
-    r8.push({ label: 'توزيعات الأرباح', cls: 'sub', vals: money(function (r) { return -r.dividends; }) });
-    r8.push({ label: 'الأرباح المحتجزة آخر الفترة', cls: 'tot', vals: money(function (r) { return r.retained; }, true) });
-    r8.push({ label: 'إجمالي حقوق الملكية', cls: 'tot strong', vals: money(function (r) { return r.totalEquity; }, true) });
+    r8.push({ label: 'رأس المال المدفوع', vals: stock(function (r) { return r.paidIn; }) });
+    r8.push({ label: 'الأرباح المحتجزة أول الفترة', cls: 'sub', vals: first(function (r) { return r.retained - r.netIncome + r.dividends; }) });
+    r8.push({ label: 'صافي الربح', cls: 'sub', vals: sum(function (r) { return r.netIncome; }) });
+    r8.push({ label: 'توزيعات الأرباح', cls: 'sub', vals: sum(function (r) { return -r.dividends; }) });
+    r8.push({ label: 'الأرباح المحتجزة آخر الفترة', cls: 'tot', vals: stock(function (r) { return r.retained; }) });
+    r8.push({ label: 'إجمالي حقوق الملكية', cls: 'tot strong', vals: stock(function (r) { return r.totalEquity; }) });
     h += panel('٨. جدول حقوق الملكية والأرباح المحتجزة', 'الأرباح المحتجزة = رصيد أول الفترة + صافي الربح − التوزيعات. دا اللي بيوصل قائمة الدخل بالميزانية.', r8);
 
     return h;
